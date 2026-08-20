@@ -1,0 +1,30 @@
+{
+  "parent": "deathwithwings:turn_to_freedom",
+  "display": {
+    "icon": {
+      "id": "deathwithwings:freedom_legion_icon",
+      "components": {
+        "minecraft:enchantment_glint_override": true
+      }
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.freedom_legion.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.freedom_legion.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 5.5,
+    "y": 2.25
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "deathwithwings:control_death",
+  "display": {
+    "icon": {
+      "id": "deathwithwings:vampire"
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.heavy_bomber.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.heavy_bomber.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 3.5,
+    "y": -2.5
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

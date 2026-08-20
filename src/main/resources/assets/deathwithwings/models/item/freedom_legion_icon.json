@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "deathwithwings:item/freedom_legion_icon"
+  }
+}

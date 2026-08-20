@@ -1,0 +1,18 @@
+{
+  "key.isometricatlas.open_map": "Open UAV reconnaissance feed",
+  "key.isometricatlas.cycle_minimap_zoom": "Cycle minimap zoom",
+  "screen.isometricatlas.title": "UAV Reconnaissance Live Feed",
+  "screen.isometricatlas.live_feed.title": "UAV Reconnaissance Live Feed",
+  "screen.isometricatlas.reset_view": "Reset View",
+  "screen.isometricatlas.no_chunks": "No terrain is currently available",
+  "options.isometricatlas.live_feed": "Live Feed",
+  "options.isometricatlas.live_feed.on": "On",
+  "options.isometricatlas.live_feed.low": "Low Refresh Rate",
+  "options.isometricatlas.live_feed.off": "Off",
+  "screen.isometricatlas.strike.title": "Select an Action",
+  "screen.isometricatlas.strike.artillery": "Call Artillery Strike (Costs %s Points)",
+  "screen.isometricatlas.strike.missile": "Call Missile Strike (Costs %s Points)",
+  "screen.isometricatlas.strike.mlrs": "Call MLRS Strike (Costs %s Points)",
+  "screen.isometricatlas.strike.mig29": "Call MiG-29 Fighter (Costs %s Points)",
+  "screen.isometricatlas.strike.unavailable": "A strike cannot be called at this location"
+}

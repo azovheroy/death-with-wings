@@ -1,0 +1,24 @@
+{
+  "parent": "deathwithwings:heavy_bomber",
+  "display": {
+    "icon": {
+      "id": "deathwithwings:bomb"
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.two_birds_one_stone.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.two_birds_one_stone.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 5.5,
+    "y": -2.5
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

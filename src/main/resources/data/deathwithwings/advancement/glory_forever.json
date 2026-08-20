@@ -1,0 +1,30 @@
+{
+  "parent": "deathwithwings:root",
+  "display": {
+    "icon": {
+      "id": "deathwithwings:tryzub",
+      "components": {
+        "minecraft:enchantment_glint_override": true
+      }
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.glory_forever.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.glory_forever.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 1.5,
+    "y": 0.75
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 200
+  }
+}

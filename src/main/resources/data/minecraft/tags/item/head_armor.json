@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "deathwithwings:leather_remote_control_helmet",
+    "deathwithwings:chainmail_remote_control_helmet",
+    "deathwithwings:iron_remote_control_helmet",
+    "deathwithwings:golden_remote_control_helmet",
+    "deathwithwings:diamond_remote_control_helmet",
+    "deathwithwings:netherite_remote_control_helmet",
+    "deathwithwings:turtle_remote_control_helmet"
+  ]
+}

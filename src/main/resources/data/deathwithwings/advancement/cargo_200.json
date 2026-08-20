@@ -1,0 +1,29 @@
+{
+  "parent": "deathwithwings:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:player_head",
+      "components": {
+        "minecraft:profile": {
+          "name": "MHF_Pig"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.cargo_200.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.cargo_200.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 1.5,
+    "y": 2.25
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
