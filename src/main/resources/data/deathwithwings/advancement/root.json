@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "deathwithwings:tab_icon"
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.root.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "x": 0,
+    "y": 0,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

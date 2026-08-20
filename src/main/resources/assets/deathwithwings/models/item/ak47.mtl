@@ -1,0 +1,13 @@
+newmtl ak47_base
+Ka 0.40 0.40 0.40
+Kd 1.00 1.00 1.00
+Ks 0.03 0.03 0.03
+illum 1
+map_Kd #base
+
+newmtl ak47_magazine
+Ka 0.38 0.38 0.38
+Kd 1.00 1.00 1.00
+Ks 0.04 0.04 0.04
+illum 1
+map_Kd #magazine

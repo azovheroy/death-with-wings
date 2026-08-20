@@ -1,0 +1,32 @@
+package com.tryzub.deathwithwings.network;
+
+import com.tryzub.deathwithwings.entity.VampireDroneEntity;
+import com.tryzub.deathwithwings.entity.TolokaEntity;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.event.network.CustomPayloadEvent;
+
+public record RequestStopControlPacket(int droneId) {
+    public static void encode(RequestStopControlPacket packet, FriendlyByteBuf buf) {
+        buf.writeInt(packet.droneId);
+    }
+
+    public static RequestStopControlPacket decode(FriendlyByteBuf buf) {
+        return new RequestStopControlPacket(buf.readInt());
+    }
+
+    public static void handle(RequestStopControlPacket packet, CustomPayloadEvent.Context context) {
+        ServerPlayer player = context.getSender();
+        if (player == null) {
+            return;
+        }
+
+        Entity entity = player.level().getEntity(packet.droneId);
+        if (entity instanceof VampireDroneEntity drone) {
+            drone.requestStopControl(player);
+        } else if (entity instanceof TolokaEntity toloka) {
+            toloka.requestStopControl(player);
+        }
+    }
+}

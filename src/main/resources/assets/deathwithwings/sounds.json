@@ -1,0 +1,206 @@
+{
+  "drone_flight": {
+    "subtitle": "subtitles.deathwithwings.drone_flight",
+    "sounds": [
+      {
+        "name": "deathwithwings:drone_flight",
+        "stream": false
+      }
+    ]
+  },
+  "toloka_surface_engine": {
+    "subtitle": "subtitles.deathwithwings.toloka_surface_engine",
+    "sounds": [
+      {
+        "name": "deathwithwings:drone_flight",
+        "stream": false
+      }
+    ]
+  },
+  "toloka_engine": {
+    "subtitle": "subtitles.deathwithwings.toloka_engine",
+    "sounds": [
+      {
+        "name": "deathwithwings:toloka_engine_loop",
+        "stream": false
+      }
+    ]
+  },
+  "lava_toloka_engine": {
+    "subtitle": "subtitles.deathwithwings.lava_toloka_engine",
+    "sounds": [
+      {
+        "name": "deathwithwings:lava_toloka_engine_loop",
+        "stream": false
+      }
+    ]
+  },
+  "drone_damage": {
+    "subtitle": "subtitles.deathwithwings.drone_damage",
+    "sounds": [
+      {
+        "name": "minecraft:mob/irongolem/damage1",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/irongolem/damage2",
+        "volume": 0.8
+      }
+    ]
+  },
+  "ak47_shoot": {
+    "subtitle": "subtitles.deathwithwings.ak47_shoot",
+    "sounds": [
+      "minecraft:fireworks/blast1"
+    ]
+  },
+  "ak47_hit": {
+    "subtitle": "subtitles.deathwithwings.ak47_hit",
+    "sounds": [
+      {
+        "name": "minecraft:fireworks/blast1",
+        "volume": 0.22,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "tryzub_throw": {
+    "subtitle": "subtitles.deathwithwings.tryzub_throw",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event"
+      }
+    ]
+  },
+  "tryzub_return": {
+    "subtitle": "subtitles.deathwithwings.tryzub_return",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.return",
+        "type": "event"
+      }
+    ]
+  },
+  "tryzub_hit": {
+    "subtitle": "subtitles.deathwithwings.tryzub_hit",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "tryzub_hit_ground": {
+    "subtitle": "subtitles.deathwithwings.tryzub_hit_ground",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit_ground",
+        "type": "event"
+      }
+    ]
+  },
+  "missile_engine": {
+    "subtitle": "subtitles.deathwithwings.missile_flight",
+    "sounds": [
+      {
+        "name": "deathwithwings:strike/missile_engine_loop",
+        "stream": false
+      }
+    ]
+  },
+  "missile_burn": {
+    "sounds": [
+      {
+        "name": "deathwithwings:strike/missile_burn_loop",
+        "stream": false
+      }
+    ]
+  },
+  "rocket_engine": {
+    "subtitle": "subtitles.deathwithwings.rocket_flight",
+    "sounds": [
+      {
+        "name": "deathwithwings:strike/missile_engine_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bomb_whistle": {
+    "subtitle": "subtitles.deathwithwings.artillery_flight",
+    "sounds": [
+      {
+        "name": "deathwithwings:strike/artillery_whistle_loop",
+        "stream": false
+      }
+    ]
+  },
+  "invader_hurt": {
+    "subtitle": "subtitles.deathwithwings.invader_hurt",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "invader_death": {
+    "subtitle": "subtitles.deathwithwings.invader_death",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "invader_step": {
+    "subtitle": "subtitles.deathwithwings.invader_step",
+    "sounds": [
+      "minecraft:step/cloth1",
+      "minecraft:step/cloth2",
+      "minecraft:step/cloth3",
+      "minecraft:step/cloth4"
+    ]
+  },
+  "deserter_hurt": {
+    "subtitle": "subtitles.deathwithwings.deserter_hurt",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "deserter_death": {
+    "subtitle": "subtitles.deathwithwings.deserter_death",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "deserter_step": {
+    "subtitle": "subtitles.deathwithwings.deserter_step",
+    "sounds": [
+      "minecraft:step/cloth1",
+      "minecraft:step/cloth2",
+      "minecraft:step/cloth3",
+      "minecraft:step/cloth4"
+    ]
+  },
+  "engine_loop": {
+    "subtitle": "subtitles.deathwithwings.engine_loop",
+    "sounds": [
+      {
+        "name": "deathwithwings:engine/missile_engine_loop",
+        "stream": false
+      }
+    ]
+  },
+  "deserter_promote": {
+    "subtitle": "subtitles.deathwithwings.deserter_promote",
+    "sounds": [
+      {
+        "name": "deathwithwings:deserter/deserter_promote",
+        "stream": false
+      }
+    ]
+  }
+}

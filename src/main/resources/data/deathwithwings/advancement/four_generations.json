@@ -1,0 +1,24 @@
+{
+  "parent": "deathwithwings:death_scream",
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.four_generations.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.four_generations.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 5.5,
+    "y": -0.5
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
