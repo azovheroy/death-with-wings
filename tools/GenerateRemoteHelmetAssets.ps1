@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force $armorTextureDir,$itemTextureDir,$itemModelD
 
 Copy-Item -LiteralPath $SourceTexture -Destination (Join-Path $armorTextureDir 'remote_control_helmet_gradient_texture.png') -Force
 
-$sourceBbmodel = 'C:\Users\Tryzub\Documents\Codex\2026-07-31\wo\outputs\Remote-Control-Helmet-Gradient-Wearable.bbmodel'
+$sourceBbmodel = Join-Path $ProjectRoot 'outputs/Remote-Control-Helmet-Gradient-Wearable.bbmodel'
 if (Test-Path -LiteralPath $sourceBbmodel) {
     $bbmodel = Get-Content -LiteralPath $sourceBbmodel -Raw | ConvertFrom-Json
     $bytes = [System.IO.File]::ReadAllBytes($SourceTexture)
