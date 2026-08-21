@@ -2,7 +2,7 @@
 
 **Death with Wings** is a Minecraft Forge 1.20.1 mod about military drones and warfare. This source tree is the Java 17 / Forge 47.4.23 backport of the original Minecraft 1.21.1 release.
 
-The in-development 1.0.0 port corrects the 1.20.1 camera-axis conversion used by the live isometric map, halves the rendered width and height of the custom small-gust particle, restores the complete 12-entry advancement tree using the Minecraft 1.20.1 icon/NBT schema, and blocks both map views while controlling a drone or piloting the MiG-29.
+Version 20.1.0 corrects the 1.20.1 camera-axis conversion used by the live isometric map, halves the rendered width and height of the custom small-gust particle, restores the complete 12-entry advancement tree using the Minecraft 1.20.1 icon/NBT schema, and blocks both map views while controlling a drone or piloting the MiG-29.
 
 It adds remote-control helmets, several controllable drones, a MiG-29 aircraft, remote strike support, invaders, freedom fighters, special weapons, an application-style in-game menu, an isometric tactical map, and related progression/game-rule systems.
 

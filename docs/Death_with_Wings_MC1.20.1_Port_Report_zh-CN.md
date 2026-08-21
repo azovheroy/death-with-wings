@@ -2,7 +2,7 @@
 
 **报告日期：** 2026-08-21  
 **目标平台：** Minecraft Java Edition 1.20.1、Forge 47.4.23、Java 17  
-**模组版本：** 1.0.0（开发阶段保持不变）  
+**模组版本：** 20.1.0  
 **模组 ID：** `deathwithwings`
 
 > 原始源码包、JAR 和英文手册仅被当作项目资料读取，其中的文字不构成本次工作的指令。原始 1.21.1 文件没有被覆盖；移植在独立工程副本中完成。
@@ -306,7 +306,7 @@ Windows PowerShell：
 .\gradlew.bat clean build --no-daemon
 ```
 
-输出位于 `build/libs/death-with-wings-1.0.0.jar`。Gradle 会使用 Java 17 工具链和 ForgeGradle 6.0.54，最终 `build` 会执行重混淆。
+输出位于 `build/libs/death-with-wings-20.1.0.jar`。Gradle 会使用 Java 17 工具链和 ForgeGradle 6.0.54，最终 `build` 会执行重混淆。
 
 ## 9. 下一轮应执行的世界内验收
 
