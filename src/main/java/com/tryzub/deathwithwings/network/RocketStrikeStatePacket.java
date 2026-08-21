@@ -2,7 +2,11 @@ package com.tryzub.deathwithwings.network;
 
 import com.tryzub.deathwithwings.client.RocketClientState;
 import net.minecraft.network.FriendlyByteBuf;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+import net.minecraftforge.fml.DistExecutor;
 
 public record RocketStrikeStatePacket(
         int remainingTicks,
@@ -18,11 +22,12 @@ public record RocketStrikeStatePacket(
 
     public static void handle(
             RocketStrikeStatePacket packet,
-            LegacyPacketContext context) {
-        if (context.isClientSide()) {
-            RocketClientState.update(
+            Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT,
+                () -> () -> RocketClientState.update(
                         packet.remainingTicks,
-                        packet.firstImpactTicks);
-        }
+                        packet.firstImpactTicks));
     }
 }

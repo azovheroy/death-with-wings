@@ -23,13 +23,13 @@ final class Mig29Mesh {
     static Mig29Mesh load() {
         try {
             Mig29Mesh mesh = new Mig29Mesh();
-            var id = ResourceLocation.fromNamespaceAndPath(Mig29Mod.MOD_ID, "meshes/entity/mig29_mesh.json");
+            var id = new ResourceLocation(Mig29Mod.MOD_ID, "meshes/entity/mig29_mesh.json");
             var resource = Minecraft.getInstance().getResourceManager().getResourceOrThrow(id);
             try (var reader = new InputStreamReader(resource.open(), StandardCharsets.UTF_8)) {
                 var root = JsonParser.parseReader(reader).getAsJsonObject();
                 for (var value : root.getAsJsonArray("textures")) {
                     var t = value.getAsJsonObject();
-                    mesh.textures.add(new Texture(ResourceLocation.fromNamespaceAndPath(Mig29Mod.MOD_ID,
+                mesh.textures.add(new Texture(new ResourceLocation(Mig29Mod.MOD_ID,
                             "textures/entity/" + t.get("file").getAsString()), t.get("width").getAsFloat(), t.get("height").getAsFloat()));
                 }
                 for (var entry : root.getAsJsonObject("pivots").entrySet()) {

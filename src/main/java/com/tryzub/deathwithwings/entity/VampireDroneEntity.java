@@ -92,19 +92,19 @@ public class VampireDroneEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(AMMO, MAX_BOMBS);
-        builder.define(BLANK_AMMO, 0);
-        builder.define(HEALTH, MAX_HEALTH);
-        builder.define(CONTROLLED, false);
-        builder.define(CAMERA_PITCH, 20.0F);
-        builder.define(BODY_PITCH, 0.0F);
-        builder.define(BODY_ROLL, 0.0F);
-        builder.define(HORIZONTAL_SPEED, 0.0F);
-        builder.define(VERTICAL_SPEED, 0.0F);
-        builder.define(TOTAL_SPEED, 0.0F);
-        builder.define(INFINITE_BOMBS, false);
-        builder.define(WATER_DISABLED, false);
+    protected void defineSynchedData() {
+        entityData.define(AMMO, MAX_BOMBS);
+        entityData.define(BLANK_AMMO, 0);
+        entityData.define(HEALTH, MAX_HEALTH);
+        entityData.define(CONTROLLED, false);
+        entityData.define(CAMERA_PITCH, 20.0F);
+        entityData.define(BODY_PITCH, 0.0F);
+        entityData.define(BODY_ROLL, 0.0F);
+        entityData.define(HORIZONTAL_SPEED, 0.0F);
+        entityData.define(VERTICAL_SPEED, 0.0F);
+        entityData.define(TOTAL_SPEED, 0.0F);
+        entityData.define(INFINITE_BOMBS, false);
+        entityData.define(WATER_DISABLED, false);
     }
 
     @Override
@@ -464,7 +464,7 @@ public class VampireDroneEntity extends Entity {
                 if (repair > 0) {
                     setDroneHealth(getDroneHealth() + repair);
                     if (!player.getAbilities().instabuild) {
-                        stack.hurtAndBreak(repair, player, LivingEntity.getSlotForHand(hand));
+                        stack.hurtAndBreak(repair, player, living -> living.broadcastBreakEvent(hand));
                     }
                     player.displayClientMessage(Component.translatable("message.deathwithwings.drone_repaired"), true);
                 }

@@ -110,18 +110,18 @@ public final class Mig29Entity extends Entity {
         Vector3f right = transform(new Quaternionf(orientation), new Vector3f(1, 0, 0)).normalize();
         Vector3f aircraftUp = transform(new Quaternionf(orientation), new Vector3f(0, 1, 0)).normalize();
         Vector3f tail = transform(new Quaternionf(orientation), new Vector3f(0, 0, 1)).normalize();
-        double halfLength = Mig29Config.COLLISION_HALF_LENGTH.getDefault();
-        double halfWidth = Mig29Config.COLLISION_HALF_WIDTH.getDefault();
+        double halfLength = Mig29Config.COLLISION_HALF_LENGTH.get();
+        double halfWidth = Mig29Config.COLLISION_HALF_WIDTH.get();
         double height = gearCollisionRetracted
-                ? Mig29Config.GEAR_UP_HEIGHT.getDefault() : Mig29Config.GEAR_DOWN_HEIGHT.getDefault();
+                ? Mig29Config.GEAR_UP_HEIGHT.get() : Mig29Config.GEAR_DOWN_HEIGHT.get();
         double bottomOffset = gearCollisionRetracted
-                ? Mig29Config.GEAR_UP_BOTTOM_OFFSET.getDefault() : Mig29Config.GEAR_DOWN_BOTTOM_OFFSET.getDefault();
+                ? Mig29Config.GEAR_UP_BOTTOM_OFFSET.get() : Mig29Config.GEAR_DOWN_BOTTOM_OFFSET.get();
         double halfHeight = height * 0.5;
         // Pitch/roll change the box extents, but must not orbit its centre
         // around the entity's feet.  Keeping the fuselage centreline fixed is
         // the collision counterpart of the renderer's authored roll pivot.
         Vector3f centreOffset = transform(new Quaternionf(orientation), new Vector3f(
-                0, 0, Mig29Config.COLLISION_TAIL_OFFSET.getDefault().floatValue()));
+                0, 0, Mig29Config.COLLISION_TAIL_OFFSET.get().floatValue()));
         // Keep the collision centre at a stable world height. Rotating this
         // vertical offset with pitch/roll would make the large AABB orbit the
         // entity origin and reintroduce the diagonal roll/ground jitter that
@@ -151,7 +151,7 @@ public final class Mig29Entity extends Entity {
     }
 
     private void updateGearCollisionState() {
-        boolean retracted = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.getDefault();
+        boolean retracted = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.get();
         if (retracted != gearCollisionRetracted) {
             gearCollisionRetracted = retracted;
             refreshFuselageBoundingBox();
@@ -159,16 +159,16 @@ public final class Mig29Entity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(SPEED, 0F); builder.define(THROTTLE, 0F);
-        builder.define(RUDDER, 0F); builder.define(STABILATOR, 0F); builder.define(AILERON, 0F);
-        builder.define(GEAR_PROGRESS, 0F); builder.define(MISSILES, 15);
-        builder.define(LOCK_TARGET, -1); builder.define(LOCK_PROGRESS, 0);
-        builder.define(QX, 0F); builder.define(QY, 1F); builder.define(QZ, 0F); builder.define(QW, 0F);
-        builder.define(FLIGHT_DISABLED, false);
-        builder.define(STALLED, false);
-        builder.define(ENGINE_RUNNING, false);
-        builder.define(WATER_DISABLED, false);
+    protected void defineSynchedData() {
+        entityData.define(SPEED, 0F); entityData.define(THROTTLE, 0F);
+        entityData.define(RUDDER, 0F); entityData.define(STABILATOR, 0F); entityData.define(AILERON, 0F);
+        entityData.define(GEAR_PROGRESS, 0F); entityData.define(MISSILES, 15);
+        entityData.define(LOCK_TARGET, -1); entityData.define(LOCK_PROGRESS, 0);
+        entityData.define(QX, 0F); entityData.define(QY, 1F); entityData.define(QZ, 0F); entityData.define(QW, 0F);
+        entityData.define(FLIGHT_DISABLED, false);
+        entityData.define(STALLED, false);
+        entityData.define(ENGINE_RUNNING, false);
+        entityData.define(WATER_DISABLED, false);
     }
 
     public void setInitialHeading(float yawDegrees) {
@@ -477,7 +477,7 @@ public final class Mig29Entity extends Entity {
                 nose.z * speed * TRAVEL_SPEED_MULTIPLIER);
         setYRot(headingDegrees(orientation));
         AABB attitudeBox = makeFuselageBoundingBox(orientation);
-        if (moveEntity && !level().noBlockCollision(this, attitudeBox)) {
+        if (moveEntity && !level().noCollision(this, attitudeBox)) {
             // Rotation begins with deliberately reduced pitch authority.  Do
             // not require that first smoothed frame to have already reached
             // the old 1.15-degree nose angle: doing so rejected the attitude
@@ -663,7 +663,7 @@ public final class Mig29Entity extends Entity {
     private boolean raiseUntilFuselageClear(Quaternionf orientation, double maximumRise) {
         for (double rise = 1.0 / 16.0; rise <= maximumRise + 1.0E-6; rise += 1.0 / 16.0) {
             AABB raised = makeFuselageBoundingBox(orientation).move(0, rise, 0);
-            if (level().noBlockCollision(this, raised)) {
+            if (level().noCollision(this, raised)) {
                 setPos(getX(), getY() + rise, getZ());
                 setBoundingBox(makeFuselageBoundingBox(orientation));
                 return true;
@@ -675,9 +675,9 @@ public final class Mig29Entity extends Entity {
     private Vec3 moveOnGround(Vec3 horizontal, Quaternionf orientation) {
         Vec3 before = position();
         double rise = 0.0;
-        if (!level().noBlockCollision(this, getBoundingBox().move(horizontal))) {
+        if (!level().noCollision(this, getBoundingBox().move(horizontal))) {
             double pixel = 1.0 / 16.0;
-            if (!level().noBlockCollision(this, getBoundingBox().move(horizontal.x, pixel, horizontal.z))) return Vec3.ZERO;
+            if (!level().noCollision(this, getBoundingBox().move(horizontal.x, pixel, horizontal.z))) return Vec3.ZERO;
             rise = pixel;
         }
         setPos(getX() + horizontal.x, getY() + rise, getZ() + horizontal.z);
@@ -764,7 +764,7 @@ public final class Mig29Entity extends Entity {
      */
     private boolean isFuselageTouchingSurface() {
         AABB probe = makeFuselageBoundingBox(getSyncedOrientation()).move(0, -0.25D, 0);
-        return !level().noBlockCollision(this, probe);
+        return !level().noCollision(this, probe);
     }
 
     private void disableAfterGearUpLanding() {
@@ -854,14 +854,14 @@ public final class Mig29Entity extends Entity {
         // Exhaust centres in aircraft-local block coordinates. Visual model
         // offsets are included so particles remain attached when users tune
         // collision/model alignment in mig29-common.toml.
-        boolean gearUp = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.getDefault();
-        float offsetX = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_X : Mig29Config.MODEL_OFFSET_X).getDefault().floatValue();
-        float offsetY = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Y : Mig29Config.MODEL_OFFSET_Y).getDefault().floatValue();
-        float offsetZ = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Z : Mig29Config.MODEL_OFFSET_Z).getDefault().floatValue();
-        float effectX = Mig29Config.ENGINE_EFFECT_OFFSET_X.getDefault().floatValue();
-        float effectY = Mig29Config.ENGINE_EFFECT_OFFSET_Y.getDefault().floatValue();
-        float effectZ = Mig29Config.ENGINE_EFFECT_OFFSET_Z.getDefault().floatValue();
-        float halfSpacing = Mig29Config.ENGINE_EFFECT_HALF_SPACING.getDefault().floatValue();
+        boolean gearUp = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.get();
+        float offsetX = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_X : Mig29Config.MODEL_OFFSET_X).get().floatValue();
+        float offsetY = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Y : Mig29Config.MODEL_OFFSET_Y).get().floatValue();
+        float offsetZ = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Z : Mig29Config.MODEL_OFFSET_Z).get().floatValue();
+        float effectX = Mig29Config.ENGINE_EFFECT_OFFSET_X.get().floatValue();
+        float effectY = Mig29Config.ENGINE_EFFECT_OFFSET_Y.get().floatValue();
+        float effectZ = Mig29Config.ENGINE_EFFECT_OFFSET_Z.get().floatValue();
+        float halfSpacing = Mig29Config.ENGINE_EFFECT_HALF_SPACING.get().floatValue();
         for (float engineX : new float[]{-halfSpacing, halfSpacing}) {
             Vector3f nozzle = transform(new Quaternionf(attitude),
                     new Vector3f(engineX + offsetX + effectX,
@@ -905,7 +905,7 @@ public final class Mig29Entity extends Entity {
     }
 
     private boolean isLevelFuselageGrounded(Quaternionf levelOrientation) {
-        return !level().noBlockCollision(this,
+        return !level().noCollision(this,
                 makeFuselageBoundingBox(levelOrientation).move(0, -1.0D / 64.0D, 0));
     }
 
@@ -920,10 +920,10 @@ public final class Mig29Entity extends Entity {
 
         // Recover gracefully if levelling placed the broad AABB slightly into
         // uneven terrain: first find a nearby clear position above it.
-        if (!level().noBlockCollision(this, start)) {
+        if (!level().noCollision(this, start)) {
             boolean cleared = false;
             for (double rise = 1.0D / 16.0D; rise <= 4.0D; rise += 1.0D / 16.0D) {
-                if (level().noBlockCollision(this, start.move(0, rise, 0))) {
+                if (level().noCollision(this, start.move(0, rise, 0))) {
                     setPos(getX(), getY() + rise, getZ());
                     start = makeFuselageBoundingBox(levelOrientation);
                     cleared = true;
@@ -936,7 +936,7 @@ public final class Mig29Entity extends Entity {
         double clearDrop = 0.0D;
         double blockedDrop = Double.NaN;
         for (double drop = 0.25D; drop <= 16.0D; drop += 0.25D) {
-            if (!level().noBlockCollision(this, start.move(0, -drop, 0))) {
+            if (!level().noCollision(this, start.move(0, -drop, 0))) {
                 blockedDrop = drop;
                 break;
             }
@@ -950,7 +950,7 @@ public final class Mig29Entity extends Entity {
         double high = blockedDrop;
         for (int iteration = 0; iteration < 12; iteration++) {
             double middle = (low + high) * 0.5D;
-            if (level().noBlockCollision(this, start.move(0, -middle, 0))) low = middle;
+            if (level().noCollision(this, start.move(0, -middle, 0))) low = middle;
             else high = middle;
         }
         if (low > 1.0E-5D) setPos(getX(), getY() - low, getZ());
@@ -1017,10 +1017,10 @@ public final class Mig29Entity extends Entity {
     }
 
     private Vector3f modelPointToAircraftWorld(float[] point) {
-        boolean gearUp = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.getDefault().floatValue();
-        float offsetX = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_X : Mig29Config.MODEL_OFFSET_X).getDefault().floatValue();
-        float offsetY = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Y : Mig29Config.MODEL_OFFSET_Y).getDefault().floatValue();
-        float offsetZ = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Z : Mig29Config.MODEL_OFFSET_Z).getDefault().floatValue();
+        boolean gearUp = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.get().floatValue();
+        float offsetX = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_X : Mig29Config.MODEL_OFFSET_X).get().floatValue();
+        float offsetY = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Y : Mig29Config.MODEL_OFFSET_Y).get().floatValue();
+        float offsetZ = (gearUp ? Mig29Config.MODEL_OFFSET_GEAR_UP_Z : Mig29Config.MODEL_OFFSET_Z).get().floatValue();
         Vector3f local = new Vector3f(
                 point[0] / 16.0F + offsetX,
                 point[1] / 16.0F + offsetY - ATTITUDE_PIVOT_Y,
@@ -1118,15 +1118,17 @@ public final class Mig29Entity extends Entity {
         return getFirstPassenger() instanceof LivingEntity living ? living : null;
     }
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
-        // Report the cockpit through vanilla's passenger attachment API. The
-        // base Entity.positionRider implementation then subtracts the rider's
-        // VEHICLE attachment point, keeping the yellow debug marker and the
-        // player's actual AABB on the same seat just like a Boat.
+    protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
+        if (!hasPassenger(passenger)) return;
+        // 1.20.1 predates entity attachment points, so place the passenger at
+        // the same transformed cockpit anchor explicitly.
         float seatY = 32.0F / 16F;
         Vector3f seat = transform(getOrientation(),
                 new Vector3f(0, seatY - ATTITUDE_PIVOT_Y, 0));
-        return new Vec3(seat.x, ATTITUDE_PIVOT_Y + seat.y, seat.z);
+        moveFunction.accept(passenger,
+                getX() + seat.x,
+                getY() + ATTITUDE_PIVOT_Y + seat.y + passenger.getMyRidingOffset(),
+                getZ() + seat.z);
     }
     @Override public float maxUpStep() { return 1F / 16F; }
     @Override protected boolean canRide(Entity entity) { return true; }
@@ -1241,7 +1243,7 @@ public final class Mig29Entity extends Entity {
         airborne = tag.getBoolean("Airborne");
         entityData.set(FLIGHT_DISABLED, tag.getBoolean("FlightDisabled"));
         entityData.set(WATER_DISABLED, tag.getBoolean("WaterDisabled"));
-        gearCollisionRetracted = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.getDefault();
+        gearCollisionRetracted = getGearProgress() >= Mig29Config.GEAR_HIDE_PROGRESS.get();
         if (tag.contains("Qw")) setOrientation(new Quaternionf(tag.getFloat("Qx"),tag.getFloat("Qy"),tag.getFloat("Qz"),tag.getFloat("Qw")).normalize());
     }
     @Override protected void addAdditionalSaveData(CompoundTag tag) {

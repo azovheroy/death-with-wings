@@ -3,7 +3,11 @@ package com.tryzub.deathwithwings.network;
 import com.tryzub.deathwithwings.client.EconomyClientState;
 import com.tryzub.deathwithwings.economy.EconomySnapshot;
 import net.minecraft.network.FriendlyByteBuf;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+import net.minecraftforge.fml.DistExecutor;
 
 public record EconomySyncPacket(
         int pointTenths,
@@ -41,9 +45,8 @@ public record EconomySyncPacket(
                 buf.readBoolean());
     }
 
-    public static void handle(EconomySyncPacket packet, LegacyPacketContext context) {
-        if (context.isClientSide()) {
-            EconomyClientState.update(packet);
-        }
+    public static void handle(EconomySyncPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> EconomyClientState.update(packet));
     }
 }

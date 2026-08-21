@@ -9,29 +9,29 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
 
 /** Spherical, resistance-aware block selection for destructive explosions. */
-@net.neoforged.fml.common.EventBusSubscriber(modid = DeathWithWingsMod.MODID)
+@Mod.EventBusSubscriber(modid = DeathWithWingsMod.MODID)
 public final class SphericalExplosionHandler {
     private SphericalExplosionHandler() {}
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
         Explosion explosion = event.getExplosion();
-        Explosion.BlockInteraction interaction = explosion.getBlockInteraction();
+        Explosion.BlockInteraction interaction = explosion.blockInteraction;
         if (interaction != Explosion.BlockInteraction.DESTROY
                 && interaction != Explosion.BlockInteraction.DESTROY_WITH_DECAY) return;
-        float power = explosion.radius();
+        float power = explosion.radius;
         if (!(power > 0.0F) || !Float.isFinite(power)) return;
 
         Level level = event.getLevel();
-        Vec3 center = explosion.center();
+        Vec3 center = explosion.getPosition();
         double radius = power * 1.3D * 0.3D / 0.225D;
         double radiusSq = radius * radius;
         float rayPower = power * 1.3F;

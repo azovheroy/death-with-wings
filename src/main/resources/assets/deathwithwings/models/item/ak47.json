@@ -1,5 +1,5 @@
 {
-  "loader": "neoforge:obj",
+  "loader": "forge:obj",
   "model": "deathwithwings:models/item/ak47.obj",
   "flip_v": false,
   "automatic_culling": false,

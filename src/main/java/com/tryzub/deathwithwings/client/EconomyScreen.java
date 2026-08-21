@@ -24,15 +24,13 @@ import java.util.function.BooleanSupplier;
 
 public final class EconomyScreen extends Screen {
     private static final ResourceLocation WINDOW_LOCATION =
-            ResourceLocation.withDefaultNamespace("textures/gui/advancements/window.png");
+            new ResourceLocation("minecraft", "textures/gui/advancements/window.png");
     private static final ResourceLocation STONE_BACKGROUND =
-            ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/stone.png");
-    private static final ResourceLocation TASK_FRAME =
-            ResourceLocation.withDefaultNamespace("advancements/task_frame_unobtained");
-    private static final ResourceLocation TASK_FRAME_HOVERED =
-            ResourceLocation.withDefaultNamespace("advancements/task_frame_obtained");
+            new ResourceLocation("minecraft", "textures/gui/advancements/backgrounds/stone.png");
+    private static final ResourceLocation ADVANCEMENT_WIDGETS =
+            new ResourceLocation("minecraft", "textures/gui/advancements/widgets.png");
     private static final ResourceLocation RECONNAISSANCE_ICON =
-            ResourceLocation.fromNamespaceAndPath(
+            new ResourceLocation(
                     "deathwithwings",
                     "textures/gui/reconnaissance_strikes.png");
     private static final int WINDOW_WIDTH = 252;
@@ -284,7 +282,7 @@ public final class EconomyScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        renderBackground(graphics);
         renderAdvancementBackground(graphics);
         RenderSystem.enableBlend();
         graphics.blit(WINDOW_LOCATION, panelX, panelY, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -491,7 +489,7 @@ public final class EconomyScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (page == Page.ARMY && isMouseOverArmyList(mouseX, mouseY)) {
             int direction = scrollY < 0.0D ? 1 : -1;
             int next = Math.max(0, Math.min(maxArmyScroll(), armyScrollIndex + direction));
@@ -501,7 +499,7 @@ public final class EconomyScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override
@@ -578,8 +576,8 @@ public final class EconomyScreen extends Screen {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            graphics.blitSprite(isHoveredOrFocused() ? TASK_FRAME_HOVERED : TASK_FRAME,
-                    getX(), getY(), width, height);
+            int frameV = isHoveredOrFocused() ? 128 : 154;
+            graphics.blit(ADVANCEMENT_WIDGETS, getX(), getY(), 0, frameV, width, height);
 
             int iconX = getX() + 4;
             int iconY = getY() + 4;

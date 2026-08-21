@@ -1,19 +1,19 @@
 {
-  "parent": "deathwithwings:control_death",
+  "parent": "deathwithwings:heavy_bomber",
   "display": {
     "icon": {
-      "id": "deathwithwings:vampire"
+      "item": "deathwithwings:bomb"
     },
     "title": {
-      "translate": "advancements.deathwithwings.heavy_bomber.title"
+      "translate": "advancements.deathwithwings.two_birds_one_stone.title"
     },
     "description": {
-      "translate": "advancements.deathwithwings.heavy_bomber.description"
+      "translate": "advancements.deathwithwings.two_birds_one_stone.description"
     },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
-    "x": 3.5,
+    "x": 5.5,
     "y": -2.5
   },
   "criteria": {

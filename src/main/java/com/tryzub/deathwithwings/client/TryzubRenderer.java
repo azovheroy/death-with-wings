@@ -36,7 +36,8 @@ public class TryzubRenderer extends EntityRenderer<TryzubEntity> {
                 model.renderType(getTextureLocation(entity)),
                 false,
                 entity.isFoil());
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight,
+                OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }

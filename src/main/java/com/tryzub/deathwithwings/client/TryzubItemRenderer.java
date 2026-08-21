@@ -59,7 +59,8 @@ public class TryzubItemRenderer extends BlockEntityWithoutLevelRenderer {
                 getModel().renderType(TryzubRenderer.TEXTURE),
                 false,
                 stack.hasFoil());
-        getModel().renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        getModel().renderToBuffer(poseStack, vertexConsumer, packedLight,
+                OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
     }
 
@@ -223,12 +224,13 @@ public class TryzubItemRenderer extends BlockEntityWithoutLevelRenderer {
                                   float x, float y, float z, float u, float v,
                                   int packedLight, int packedOverlay,
                                   float normalX, float normalY, float normalZ) {
-        vertices.addVertex(pose, x, y, z)
-                .setColor(255, 255, 255, 255)
-                .setUv(u, v)
-                .setOverlay(packedOverlay)
-                .setLight(packedLight)
-                .setNormal(pose, normalX, normalY, normalZ);
+        vertices.vertex(pose.pose(), x, y, z)
+                .color(255, 255, 255, 255)
+                .uv(u, v)
+                .overlayCoords(packedOverlay)
+                .uv2(packedLight)
+                .normal(pose.normal(), normalX, normalY, normalZ)
+                .endVertex();
     }
 
     private static void renderPixel(VertexConsumer vertices, PoseStack.Pose pose, int x, int y, PixelMesh mesh,

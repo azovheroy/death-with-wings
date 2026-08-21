@@ -1,7 +1,5 @@
 package com.tryzub.deathwithwings.client;
 
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,7 +17,7 @@ import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -77,7 +75,7 @@ public final class EntityScannerHud {
         return findTarget() != null;
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker, int width, int height) {
+    public static void render(GuiGraphics graphics, float partialTick, int width, int height) {
         LivingEntity target = findTarget();
         if (target == null) {
             return;
@@ -140,7 +138,7 @@ public final class EntityScannerHud {
         // Uniform scaling keeps large entities from being cropped and gives
         // every target the same visual footprint.
         float scale = 24.0F / Math.max(0.05F, sizeBasis);
-        float slowTurn = (minecraft.level.getGameTime() + deltaTracker.getGameTimeDeltaPartialTick(true)) * 0.55F;
+        float slowTurn = (minecraft.level.getGameTime() + partialTick) * 0.55F;
         float oldBody = target.yBodyRot;
         float oldYaw = target.getYRot();
         float oldHead = target.yHeadRot;
@@ -153,8 +151,8 @@ public final class EntityScannerHud {
         Quaternionf cameraOrientation = new Quaternionf().rotateX((float) Math.toRadians(-10.0D));
         orientation.mul(cameraOrientation);
         InventoryScreen.renderEntityInInventory(
-                graphics, modelCenter, y + 53.0F, scale,
-                new Vector3f(0.0F, 0.0F, 0.0F), orientation, cameraOrientation, target);
+                graphics, modelCenter, y + 53, Math.max(1, Math.round(scale)),
+                orientation, cameraOrientation, target);
         target.yBodyRot = oldBody;
         target.setYRot(oldYaw);
         target.yHeadRot = oldHead;
@@ -251,15 +249,15 @@ public final class EntityScannerHud {
                 stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage())
                 : "";
         String itemLine = stack.getHoverName().getString() + durability;
-        ItemEnchantments enchantments = stack.getEnchantments();
+        java.util.Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
         String enchantmentLine = "";
         if (!enchantments.isEmpty()) {
             StringBuilder line = new StringBuilder();
-            for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+            for (java.util.Map.Entry<Enchantment, Integer> entry : enchantments.entrySet()) {
                 if (!line.isEmpty()) {
                     line.append(", ");
                 }
-                line.append(Enchantment.getFullname(entry.getKey(), entry.getIntValue()).getString());
+                line.append(entry.getKey().getFullname(entry.getValue()).getString());
             }
             enchantmentLine = line.toString();
         }

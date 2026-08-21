@@ -2,7 +2,6 @@ package cn.tryzub.mig29.client;
 
 import cn.tryzub.mig29.entity.Mig29Entity;
 import com.mojang.math.Axis;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,7 +24,7 @@ public final class FlightHud {
     private static final int SIDE_PANEL_MARGIN = 14;
     private static final int ATTITUDE_WIDTH = 96;
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!FlightViewController.isActive() || minecraft.screen != null
                 || minecraft.player == null
@@ -36,7 +35,7 @@ public final class FlightHud {
         renderEngineStatus(graphics, minecraft.font, plane, graphics.guiHeight());
         if (!plane.isEngineRunning()) return;
 
-        float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
+        float partial = partialTick;
         Quaternionf attitude = plane.getRenderOrientation(partial);
         if (ClientEvents.isTargetingViewActive(plane)) {
             renderReticle(graphics, minecraft, plane, partial);

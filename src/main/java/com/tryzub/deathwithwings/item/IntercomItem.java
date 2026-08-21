@@ -4,7 +4,6 @@ import com.tryzub.deathwithwings.client.ConfigurableItemModelRenderer;
 import com.tryzub.deathwithwings.entity.DeserterEntity;
 import com.tryzub.deathwithwings.entity.InvaderEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -18,9 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -64,7 +62,7 @@ public class IntercomItem extends Item {
         if (!stack.is(ModItems.INTERCOM.get())) {
             return CommandMode.FOLLOW;
         }
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         return CommandMode.byId(tag.getInt(MODE_TAG));
     }
 
@@ -78,9 +76,8 @@ public class IntercomItem extends Item {
         if (!stack.is(ModItems.INTERCOM.get())) {
             return;
         }
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         tag.putInt(MODE_TAG, mode.id);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     public static String getHudKey(ItemStack stack) {
@@ -290,36 +287,32 @@ public class IntercomItem extends Item {
     }
 
     private static void setSelectedDeserter(ItemStack stack, UUID uuid) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         tag.putUUID(SELECTED_TAG, uuid);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     private static void clearSelectedDeserter(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         tag.remove(SELECTED_TAG);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     private static UUID getSelectedDeserter(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         return tag.hasUUID(SELECTED_TAG) ? tag.getUUID(SELECTED_TAG) : null;
     }
 
     private static void setAssemblySelected(ItemStack stack, boolean selected) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         tag.putBoolean(ASSEMBLY_SELECTED_TAG, selected);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     private static void clearAssemblySelection(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         tag.remove(ASSEMBLY_SELECTED_TAG);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     private static boolean isAssemblySelected(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         return tag.getBoolean(ASSEMBLY_SELECTED_TAG);
     }
 

@@ -16,7 +16,7 @@ import java.util.Map;
 /** Exact head-local recreation of the approved Blockbench visor, including authored per-face UVs. */
 public final class RemoteControlGogglesModel {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath("deathwithwings", "remote_control_goggles"), "main");
+            new ResourceLocation("deathwithwings", "remote_control_goggles"), "main");
 
     private static final Part[] PARTS = {
             p(-3.85F,26.10F,-5.15F,-0.22F,29.40F,-3.82F,0,0),
@@ -95,10 +95,9 @@ public final class RemoteControlGogglesModel {
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer out, int light, int overlay,
                                float x,float y,float z,float u,float v,float nx,float ny,float nz) {
-        Vector3f normal = pose.transformNormal(new Vector3f(nx,ny,nz), new Vector3f());
-        out.addVertex(pose.pose(),x/16.0F,y/16.0F,z/16.0F).setColor(255,255,255,255)
-                .setUv(u/64.0F,v/64.0F).setOverlay(overlay).setLight(light)
-                .setNormal(normal.x,normal.y,normal.z);
+        out.vertex(pose.pose(),x/16.0F,y/16.0F,z/16.0F).color(255,255,255,255)
+                .uv(u/64.0F,v/64.0F).overlayCoords(overlay).uv2(light)
+                .normal(pose.normal(), nx, ny, nz).endVertex();
     }
 
     private static Part p(float minX,float minY,float minZ,float maxX,float maxY,float maxZ,float u,float v) {

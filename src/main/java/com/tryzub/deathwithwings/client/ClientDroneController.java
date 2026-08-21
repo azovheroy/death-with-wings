@@ -19,20 +19,20 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = DeathWithWingsMod.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = DeathWithWingsMod.MODID, value = Dist.CLIENT)
 public final class ClientDroneController {
     private static final String KEY_CATEGORY = "key.categories.deathwithwings";
     private static final int DRONE_LOOKUP_GRACE_TICKS = 20;
@@ -139,6 +139,7 @@ public final class ClientDroneController {
         }
         lastKnownHealth = getDroneHealth(drone);
         damageFlashTicks = 0;
+        installHudLayer(minecraft);
         if (drone != null) {
             ensureCameraProxy(minecraft, drone, true);
         }
@@ -279,7 +280,8 @@ public final class ClientDroneController {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         if (!isControlling()) {
             return;
         }
@@ -700,8 +702,9 @@ public final class ClientDroneController {
     }
 
     private static void cancelIfPossible(InputEvent event) {
-        // NeoForge 1.21.1 key events are observational. The queued vanilla
-        // mappings are drained by the callers instead.
+        if (event.isCancelable()) {
+            event.setCanceled(true);
+        }
     }
 
     private static void alignCameraToDrone(Entity drone) {
@@ -983,6 +986,7 @@ public final class ClientDroneController {
             minecraft.player.getInventory().selected = previousHotbarSlot;
         }
         resetPlayerView(minecraft);
+        restoreHudLayer(minecraft);
         if (destroyed && minecraft.player != null) {
             minecraft.player.displayClientMessage(Component.translatable(wasFpv
                     ? "message.deathwithwings.fpv_signal_lost"
@@ -1053,4 +1057,11 @@ public final class ClientDroneController {
         return -1.0F;
     }
 
+    private static void installHudLayer(Minecraft minecraft) {
+        // Registered once through RegisterGuiOverlaysEvent in Forge 1.20.1.
+    }
+
+    private static void restoreHudLayer(Minecraft minecraft) {
+        // Forge owns the overlay lifecycle; state checks determine visibility.
+    }
 }

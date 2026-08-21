@@ -4,7 +4,6 @@ import com.tryzub.deathwithwings.item.RemoteControlHeadgear;
 import cn.tryzub.mig29.client.FlightViewController;
 import com.tryzub.isometricatlas.client.LiveImageSettings;
 import com.tryzub.isometricatlas.client.MapManager;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -46,7 +45,7 @@ public final class RemoteHelmetHudOverlay {
                 && RemoteControlHeadgear.isWearing(minecraft.player);
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         if (!isActive()) {
             return;
         }
@@ -63,22 +62,20 @@ public final class RemoteHelmetHudOverlay {
         renderCompass(graphics, minecraft.font, minecraft.getCameraEntity(), width);
         renderCoordinates(graphics, minecraft.font, player);
         renderCrosshair(graphics, width, height);
-        EntityScannerHud.render(graphics, deltaTracker, width, height);
+        EntityScannerHud.render(graphics, partialTick, width, height);
     }
 
     private static void renderVitals(GuiGraphics graphics, Font font, Player player, int width, int height) {
         int center = width / 2;
         int halfWidth = 86;
-        // Match the vanilla HUD baselines while replacing the icon rows with
-        // percentage bars.  The hotbar remains untouched below these rows.
-        int bottom = height - 39;
+        int bottom = height - 42;
 
         float health = player.getMaxHealth() <= 0.0F ? 0.0F : player.getHealth() / player.getMaxHealth();
         float hunger = player.getFoodData().getFoodLevel() / 20.0F;
         renderBar(graphics, center - 91, bottom, halfWidth, health, HEALTH);
         renderBar(graphics, center + 5, bottom, halfWidth, hunger, FOOD);
 
-        int secondaryY = height - 49;
+        int secondaryY = bottom - 14;
         if (player.getArmorValue() > 0) {
             renderBar(graphics, center - 91, secondaryY, halfWidth,
                     player.getArmorValue() / 20.0F, ARMOR);
@@ -88,7 +85,7 @@ public final class RemoteHelmetHudOverlay {
                     player.getAirSupply() / (float) player.getMaxAirSupply(), AIR);
         }
 
-        int xpY = height - 29;
+        int xpY = height - 30;
         renderBar(graphics, center - 91, xpY, 182, player.experienceProgress, XP);
         String level = Integer.toString(player.experienceLevel);
         graphics.drawCenteredString(font, level, center, xpY - 11, XP);
@@ -111,7 +108,7 @@ public final class RemoteHelmetHudOverlay {
         graphics.drawString(font, String.format(Locale.ROOT, "Z  %.1f", player.getZ()), x, y + 35, DIM_GREEN, false);
         ResourceLocation biomeId = player.level().getBiome(player.blockPosition()).unwrapKey()
                 .map(key -> key.location())
-                .orElse(ResourceLocation.fromNamespaceAndPath("minecraft", "unknown"));
+                .orElse(new ResourceLocation("minecraft", "unknown"));
         String biomeKey = "biome." + biomeId.getNamespace() + "." + biomeId.getPath();
         String biomeName = I18n.exists(biomeKey) ? I18n.get(biomeKey) : biomeId.getPath();
         graphics.drawString(font, I18n.get("hud.deathwithwings.remote_helmet.biome"),

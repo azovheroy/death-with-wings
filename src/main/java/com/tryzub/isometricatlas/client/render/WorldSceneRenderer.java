@@ -28,7 +28,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
-import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -47,7 +47,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
@@ -476,18 +475,18 @@ public final class WorldSceneRenderer implements AutoCloseable {
 
         rendering = true;
         LevelRenderer levelRenderer = minecraft.levelRenderer;
-        ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections =
-                levelRenderer.visibleSections;
-        ObjectArrayList<SectionRenderDispatcher.RenderSection> previousVisibleSections =
+        ObjectArrayList<LevelRenderer.RenderChunkInfo> visibleSections =
+                levelRenderer.renderChunksInFrustum;
+        ObjectArrayList<LevelRenderer.RenderChunkInfo> previousVisibleSections =
                 new ObjectArrayList<>(visibleSections);
         boolean previousSmartCull = minecraft.smartCull;
         RenderTarget originalTarget = minecraft.mainRenderTarget;
         Matrix4f previousProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
-        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+        PoseStack modelViewStack = RenderSystem.getModelViewStack();
         boolean pushedModelView = false;
 
         try {
-            float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+            float partialTick = minecraft.getFrameTime();
             Matrix4f modelView = configureCameraAndView(
                     minecraft,
                     centerX,
@@ -519,9 +518,9 @@ public final class WorldSceneRenderer implements AutoCloseable {
             RenderSystem.viewport(0, 0, target.viewWidth, target.viewHeight);
             RenderSystem.setProjectionMatrix(projection, VertexSorting.ORTHOGRAPHIC_Z);
 
-            modelViewStack.pushMatrix();
+            modelViewStack.pushPose();
             pushedModelView = true;
-            modelViewStack.set(new Matrix4f());
+            modelViewStack.setIdentity();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(true);
@@ -530,7 +529,9 @@ public final class WorldSceneRenderer implements AutoCloseable {
 
             minecraft.gameRenderer.lightTexture().turnOnLightLayer();
             minecraft.smartCull = false;
-            levelRenderer.prepareCullFrustum(camera.getPosition(), modelView, projection);
+            PoseStack cullPose = new PoseStack();
+            cullPose.mulPoseMatrix(modelView);
+            levelRenderer.prepareCullFrustum(cullPose, camera.getPosition(), projection);
             Frustum frustum = levelRenderer.getFrustum();
             populateMapSections(
                     levelRenderer,
@@ -590,7 +591,7 @@ public final class WorldSceneRenderer implements AutoCloseable {
             minecraft.mainRenderTarget = originalTarget;
             originalTarget.bindWrite(true);
             if (pushedModelView) {
-                modelViewStack.popMatrix();
+                modelViewStack.popPose();
                 RenderSystem.applyModelViewMatrix();
             }
             RenderSystem.setProjectionMatrix(previousProjection, VertexSorting.ORTHOGRAPHIC_Z);
@@ -609,8 +610,8 @@ public final class WorldSceneRenderer implements AutoCloseable {
             double centerX,
             double centerZ,
             SceneState scene) {
-        ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections =
-                levelRenderer.visibleSections;
+        ObjectArrayList<LevelRenderer.RenderChunkInfo> visibleSections =
+                levelRenderer.renderChunksInFrustum;
         visibleSections.clear();
 
         ViewArea viewArea = levelRenderer.viewArea;
@@ -621,7 +622,7 @@ public final class WorldSceneRenderer implements AutoCloseable {
         Map<Long, Integer> surfaceFloors = scene.underground()
                 ? Map.of()
                 : new HashMap<>();
-        for (SectionRenderDispatcher.RenderSection section : viewArea.sections) {
+        for (ChunkRenderDispatcher.RenderChunk section : viewArea.chunks) {
             BlockPos origin = section.getOrigin();
             int chunkX = SectionPos.blockToSectionCoord(origin.getX());
             int chunkZ = SectionPos.blockToSectionCoord(origin.getZ());
@@ -633,20 +634,20 @@ public final class WorldSceneRenderer implements AutoCloseable {
             if (scene.underground()) {
                 if (origin.getY() <= scene.sliceOriginY()
                         && origin.getY() >= scene.sliceFloorY()) {
-                    visibleSections.add(section);
+                    visibleSections.add(new LevelRenderer.RenderChunkInfo(section, null, 0));
                 }
             } else if (origin.getY() >= surfaceFloors.computeIfAbsent(
                     chunkKey,
                     ignored -> manager.surfaceRenderFloorY(chunkX, chunkZ))) {
-                visibleSections.add(section);
+                visibleSections.add(new LevelRenderer.RenderChunkInfo(section, null, 0));
             }
         }
 
         // Keep nearby sections first so the small asynchronous compile budget fills the
         // center of the map before its edges. RenderSectionLayer handles draw direction.
         visibleSections.sort((left, right) -> Double.compare(
-                horizontalDistanceSquared(left.getOrigin(), centerX, centerZ),
-                horizontalDistanceSquared(right.getOrigin(), centerX, centerZ)));
+                horizontalDistanceSquared(left.chunk.getOrigin(), centerX, centerZ),
+                horizontalDistanceSquared(right.chunk.getOrigin(), centerX, centerZ)));
     }
 
     private static double horizontalDistanceSquared(
@@ -666,12 +667,13 @@ public final class WorldSceneRenderer implements AutoCloseable {
             return;
         }
 
-        SectionRenderDispatcher dispatcher = levelRenderer.getSectionRenderDispatcher();
+        ChunkRenderDispatcher dispatcher = levelRenderer.getChunkRenderDispatcher();
         dispatcher.setCamera(minecraft.player.getEyePosition());
         dispatcher.uploadAllPendingUploads();
         RenderRegionCache regionCache = new RenderRegionCache();
         int scheduled = 0;
-        for (SectionRenderDispatcher.RenderSection section : levelRenderer.visibleSections) {
+        for (LevelRenderer.RenderChunkInfo info : levelRenderer.renderChunksInFrustum) {
+            ChunkRenderDispatcher.RenderChunk section = info.chunk;
             if (scheduled >= SECTION_COMPILE_BUDGET) {
                 break;
             }
@@ -679,7 +681,7 @@ public final class WorldSceneRenderer implements AutoCloseable {
             if (section.isDirty()
                     && section.hasAllNeighbors()
                     && minecraft.level.getLightEngine().lightOnInSection(sectionPos)) {
-                section.rebuildSectionAsync(dispatcher, regionCache);
+                section.rebuildChunkAsync(dispatcher, regionCache);
                 section.setNotDirty();
                 scheduled++;
             }
@@ -703,7 +705,22 @@ public final class WorldSceneRenderer implements AutoCloseable {
                 centerZ,
                 yaw,
                 partialTick);
-        Quaternionf inverseRotation = new Quaternionf(camera.rotation()).conjugate();
+        /*
+         * Camera's local basis changed between the two Minecraft versions. In
+         * 1.21.1 FORWARDS is -Z and setRotation includes a PI yaw offset, while
+         * 1.20.1 FORWARDS is +Z and its quaternion does not include that offset.
+         * The world-space look/up/left vectors are equivalent, but directly
+         * inverting the 1.20.1 camera quaternion puts the terrain on +Z in view
+         * space, behind the OpenGL camera. Recreate the 1.21-compatible view
+         * orientation explicitly so visible terrain lands on negative view Z.
+         */
+        float degreesToRadians = (float) Math.PI / 180.0F;
+        Quaternionf inverseRotation = new Quaternionf()
+                .rotationYXZ(
+                        (float) Math.PI - yaw * degreesToRadians,
+                        -CAMERA_PITCH * degreesToRadians,
+                        0.0F)
+                .conjugate();
         Vector3f look = camera.getLookVector();
 
         if (scene.underground()) {
@@ -865,17 +882,19 @@ public final class WorldSceneRenderer implements AutoCloseable {
             Vec3 cameraPosition) {
         LevelRenderer renderer = minecraft.levelRenderer;
         if (minecraft.level.effects().constantAmbientLight()) {
-            Lighting.setupNetherLevel();
+            Lighting.setupNetherLevel(modelView);
         } else {
-            Lighting.setupLevel();
+            Lighting.setupLevel(modelView);
         }
+        PoseStack terrainPose = new PoseStack();
+        terrainPose.mulPoseMatrix(modelView);
 
-        renderer.renderSectionLayer(
+        renderer.renderChunkLayer(
                 RenderType.solid(),
+                terrainPose,
                 cameraPosition.x,
                 cameraPosition.y,
                 cameraPosition.z,
-                modelView,
                 projection);
         TextureAtlas blockAtlas = minecraft.getModelManager()
                 .getAtlas(TextureAtlas.LOCATION_BLOCKS);
@@ -883,22 +902,22 @@ public final class WorldSceneRenderer implements AutoCloseable {
                 false,
                 minecraft.options.mipmapLevels().get() > 0);
         try {
-            renderer.renderSectionLayer(
+            renderer.renderChunkLayer(
                     RenderType.cutoutMipped(),
+                    terrainPose,
                     cameraPosition.x,
                     cameraPosition.y,
                     cameraPosition.z,
-                    modelView,
                     projection);
         } finally {
             blockAtlas.restoreLastBlurMipmap();
         }
-        renderer.renderSectionLayer(
+        renderer.renderChunkLayer(
                 RenderType.cutout(),
+                terrainPose,
                 cameraPosition.x,
                 cameraPosition.y,
                 cameraPosition.z,
-                modelView,
                 projection);
     }
 
@@ -906,21 +925,23 @@ public final class WorldSceneRenderer implements AutoCloseable {
             Minecraft minecraft,
             Matrix4f modelView,
             Matrix4f projection,
-            Vec3 cameraPosition) {
+        Vec3 cameraPosition) {
         LevelRenderer renderer = minecraft.levelRenderer;
-        renderer.renderSectionLayer(
+        PoseStack terrainPose = new PoseStack();
+        terrainPose.mulPoseMatrix(modelView);
+        renderer.renderChunkLayer(
                 RenderType.translucent(),
+                terrainPose,
                 cameraPosition.x,
                 cameraPosition.y,
                 cameraPosition.z,
-                modelView,
                 projection);
-        renderer.renderSectionLayer(
+        renderer.renderChunkLayer(
                 RenderType.tripwire(),
+                terrainPose,
                 cameraPosition.x,
                 cameraPosition.y,
                 cameraPosition.z,
-                modelView,
                 projection);
     }
 
@@ -942,9 +963,9 @@ public final class WorldSceneRenderer implements AutoCloseable {
         entityDispatcher.prepare(level, camera, null);
         blockEntityDispatcher.prepare(level, camera, null);
 
-        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushMatrix();
-        modelViewStack.mul(modelView);
+        PoseStack modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushPose();
+        modelViewStack.mulPoseMatrix(modelView);
         RenderSystem.applyModelViewMatrix();
 
         PoseStack poseStack = new PoseStack();
@@ -1045,7 +1066,7 @@ public final class WorldSceneRenderer implements AutoCloseable {
             try {
                 buffers.endBatch();
             } finally {
-                modelViewStack.popMatrix();
+                modelViewStack.popPose();
                 RenderSystem.applyModelViewMatrix();
             }
         }
@@ -1062,9 +1083,9 @@ public final class WorldSceneRenderer implements AutoCloseable {
         }
 
         Vec3 cameraPosition = camera.getPosition();
-        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushMatrix();
-        modelViewStack.mul(modelView);
+        PoseStack modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushPose();
+        modelViewStack.mulPoseMatrix(modelView);
         RenderSystem.applyModelViewMatrix();
 
         PoseStack poseStack = new PoseStack();
@@ -1116,7 +1137,7 @@ public final class WorldSceneRenderer implements AutoCloseable {
             try {
                 buffers.endBatch();
             } finally {
-                modelViewStack.popMatrix();
+                modelViewStack.popPose();
                 RenderSystem.applyModelViewMatrix();
             }
         }
@@ -1225,14 +1246,13 @@ public final class WorldSceneRenderer implements AutoCloseable {
 
         graphics.enableScissor(area.x(), area.y(), area.right(), area.bottom());
         Matrix4f pose = graphics.pose().last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().begin(
-                VertexFormat.Mode.QUADS,
-                DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(pose, (float) drawLeft, (float) drawBottom, 0).setUv(u0, v0);
-        buffer.addVertex(pose, (float) drawRight, (float) drawBottom, 0).setUv(u1, v0);
-        buffer.addVertex(pose, (float) drawRight, (float) drawTop, 0).setUv(u1, v1);
-        buffer.addVertex(pose, (float) drawLeft, (float) drawTop, 0).setUv(u0, v1);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        buffer.vertex(pose, (float) drawLeft, (float) drawBottom, 0).uv(u0, v0).endVertex();
+        buffer.vertex(pose, (float) drawRight, (float) drawBottom, 0).uv(u1, v0).endVertex();
+        buffer.vertex(pose, (float) drawRight, (float) drawTop, 0).uv(u1, v1).endVertex();
+        buffer.vertex(pose, (float) drawLeft, (float) drawTop, 0).uv(u0, v1).endVertex();
+        BufferUploader.drawWithShader(buffer.end());
         graphics.disableScissor();
         RenderSystem.disableBlend();
         RenderSystem.enableDepthTest();

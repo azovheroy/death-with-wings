@@ -2,7 +2,7 @@
   "parent": "deathwithwings:cargo_200",
   "display": {
     "icon": {
-      "id": "deathwithwings:blank_bomb"
+      "item": "deathwithwings:blank_bomb"
     },
     "title": {
       "translate": "advancements.deathwithwings.turn_to_freedom.title"

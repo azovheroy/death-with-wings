@@ -6,7 +6,6 @@ import com.tryzub.deathwithwings.DeathWithWingsMod;
 import com.tryzub.deathwithwings.item.Ak47Item;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.network.ModNetworking;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.HumanoidModel;
@@ -22,17 +21,19 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = DeathWithWingsMod.MODID, value = Dist.CLIENT)
+
+@Mod.EventBusSubscriber(modid = DeathWithWingsMod.MODID, value = Dist.CLIENT)
 public final class ClientAk47Controller {
     private static final float RECOIL_PITCH_DEGREES = 1.8F;
     private static final float AIM_ZOOM_MULTIPLIER = 1.5F;
@@ -62,8 +63,13 @@ public final class ClientAk47Controller {
     private ClientAk47Controller() {
     }
 
+    public static void register() {
+        MinecraftForge.EVENT_BUS.register(ClientAk47Controller.class);
+    }
+
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         if (shotCooldownTicks > 0) {
             shotCooldownTicks--;
         }
@@ -169,10 +175,11 @@ public final class ClientAk47Controller {
         poseStack.popPose();
     }
 
-    public static void renderHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void renderHud(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen != null || minecraft.player == null || !isHoldingAk47()
-                || ClientDroneController.isControlling() || cn.tryzub.mig29.client.FlightViewController.isActive()) {
+                || ClientDroneController.isControlling()
+                || cn.tryzub.mig29.client.FlightViewController.isActive()) {
             return;
         }
 
@@ -180,8 +187,8 @@ public final class ClientAk47Controller {
         Component mode = Component.translatable(Ak47Item.isAutomatic(stack)
                 ? "screen.deathwithwings.ak47_hud.auto"
                 : "screen.deathwithwings.ak47_hud.single");
-        int textWidth = minecraft.font.width(mode);
         boolean helmetHud = RemoteHelmetHudOverlay.isActive();
+        int textWidth = minecraft.font.width(mode);
         int x = helmetHud ? RemoteHelmetHudOverlay.auxiliaryStatusX() : 8;
         int y = helmetHud ? RemoteHelmetHudOverlay.auxiliaryStatusY(graphics) : graphics.guiHeight() - 62;
         graphics.fill(x - 4, y - 3, x + textWidth + 4, y + 10, 0x66000000);

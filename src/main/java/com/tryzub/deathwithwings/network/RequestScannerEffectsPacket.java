@@ -4,7 +4,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 /** Requests authoritative mob-effect data for the entity under the visor crosshair. */
 public record RequestScannerEffectsPacket(int entityId) {
@@ -16,7 +18,8 @@ public record RequestScannerEffectsPacket(int entityId) {
         return new RequestScannerEffectsPacket(buf.readVarInt());
     }
 
-    public static void handle(RequestScannerEffectsPacket packet, LegacyPacketContext context) {
+    public static void handle(RequestScannerEffectsPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         ServerPlayer player = context.getSender();
         if (player == null) {
             return;

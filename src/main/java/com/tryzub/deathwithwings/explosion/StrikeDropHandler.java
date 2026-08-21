@@ -2,13 +2,13 @@ package com.tryzub.deathwithwings.explosion;
 
 import com.tryzub.deathwithwings.DeathWithWingsMod;
 import com.tryzub.deathwithwings.entity.DroneBombEntity;
-import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 /** Removes drops only for map-called cruise missiles and MLRS rockets. */
-@net.neoforged.fml.common.EventBusSubscriber(modid = DeathWithWingsMod.MODID)
+@Mod.EventBusSubscriber(modid = DeathWithWingsMod.MODID)
 public final class StrikeDropHandler {
     private StrikeDropHandler() {}
 

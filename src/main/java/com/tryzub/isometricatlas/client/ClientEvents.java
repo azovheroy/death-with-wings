@@ -8,30 +8,32 @@ import com.tryzub.deathwithwings.client.MissileClientState;
 import com.tryzub.deathwithwings.client.EconomyClientState;
 import com.tryzub.deathwithwings.client.StrikeDropSettings;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.OptionsList;
-import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import net.minecraft.client.gui.screens.VideoSettingsScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.level.ChunkEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
+import com.mojang.serialization.Codec;
 
 public final class ClientEvents {
     private ClientEvents() {
     }
 
-    @net.neoforged.fml.common.EventBusSubscriber(
+    @Mod.EventBusSubscriber(
             modid = IsometricAtlas.MOD_ID,
-            bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD,
+            bus = Mod.EventBusSubscriber.Bus.MOD,
             value = Dist.CLIENT)
     public static final class ModBus {
         private ModBus() {
@@ -45,23 +47,31 @@ public final class ClientEvents {
 
     }
 
-    @net.neoforged.fml.common.EventBusSubscriber(
+    @Mod.EventBusSubscriber(
             modid = IsometricAtlas.MOD_ID,
-            bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME,
+            bus = Mod.EventBusSubscriber.Bus.FORGE,
             value = Dist.CLIENT)
     public static final class ForgeBus {
         private ForgeBus() {
         }
 
         @SubscribeEvent
-        public static void clientTick(ClientTickEvent.Post event) {
+        public static void clientTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) return;
             Minecraft minecraft = Minecraft.getInstance();
+            MinimapHud.installHudLayer(minecraft);
             if (LiveImageSettings.accessEnabled()) {
                 MapManager.INSTANCE.tick(minecraft);
             }
 
+            boolean mapBlocked = MapAccessGuard.isBlocked(minecraft);
+            if (mapBlocked && minecraft.screen instanceof AtlasScreen) {
+                minecraft.setScreen(null);
+            }
+
             while (ClientKeyMappings.OPEN_MAP.consumeClick()) {
-                if (LiveImageSettings.accessEnabled()
+                if (!mapBlocked
+                        && LiveImageSettings.accessEnabled()
                         && minecraft.level != null
                         && minecraft.screen == null
                         && MapManager.INSTANCE.isRenderReady()) {
@@ -70,7 +80,8 @@ public final class ClientEvents {
             }
 
             while (ClientKeyMappings.CYCLE_MINIMAP_ZOOM.consumeClick()) {
-                if (LiveImageSettings.accessEnabled()
+                if (!mapBlocked
+                        && LiveImageSettings.accessEnabled()
                         && minecraft.player != null
                         && minecraft.screen == null) {
                     MapManager.INSTANCE.cycleMinimapZoom();
@@ -91,26 +102,21 @@ public final class ClientEvents {
             if (optionsList == null) {
                 return;
             }
-            CycleButton<LiveImageSettings.Mode> button =
-                     CycleButton.<LiveImageSettings.Mode>builder(
-                                     mode -> Component.translatable(mode.translationKey()))
-                            .withValues(List.of(LiveImageSettings.Mode.values()))
-                            .withInitialValue(LiveImageSettings.mode())
-                            .create(
-                                    0,
-                                    0,
-                                    150,
-                                    20,
-                                     Component.translatable("options.isometricatlas.live_feed"),
-                                    (cycleButton, mode) ->
-                                            LiveImageSettings.setMode(mode));
-            optionsList.addSmall(List.of(button));
-            CycleButton<Boolean> strikeDrops = CycleButton.onOffBuilder(
-                            StrikeDropSettings.dropDestroyedBlocks())
-                    .create(0, 0, 150, 20,
-                            Component.translatable("options.deathwithwings.strike_block_drops"),
-                            (cycleButton, value) -> StrikeDropSettings.setDropDestroyedBlocks(value));
-            optionsList.addSmall(List.of(strikeDrops));
+            OptionInstance<LiveImageSettings.Mode> liveFeed = new OptionInstance<>(
+                    "options.isometricatlas.live_feed",
+                    OptionInstance.noTooltip(),
+                    (caption, mode) -> Options.genericValueLabel(
+                            caption, Component.translatable(mode.translationKey())),
+                    new OptionInstance.Enum<>(
+                            List.of(LiveImageSettings.Mode.values()),
+                            Codec.STRING.xmap(LiveImageSettings.Mode::valueOf, LiveImageSettings.Mode::name)),
+                    LiveImageSettings.mode(),
+                    LiveImageSettings::setMode);
+            OptionInstance<Boolean> strikeDrops = OptionInstance.createBoolean(
+                    "options.deathwithwings.strike_block_drops",
+                    StrikeDropSettings.dropDestroyedBlocks(),
+                    StrikeDropSettings::setDropDestroyedBlocks);
+            optionsList.addSmall(new OptionInstance<?>[]{liveFeed, strikeDrops});
         }
 
         @SubscribeEvent

@@ -10,7 +10,7 @@ import com.tryzub.deathwithwings.economy.EconomyService;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.network.ModNetworking;
 import com.tryzub.isometricatlas.client.MapManager;
-import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.FrameType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Renderable;
@@ -28,9 +28,11 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class StrikeTargetScreen extends Screen {
     private static final ResourceLocation WINDOW_LOCATION =
-            ResourceLocation.withDefaultNamespace("textures/gui/advancements/window.png");
+            new ResourceLocation("minecraft", "textures/gui/advancements/window.png");
     private static final ResourceLocation STONE_BACKGROUND =
-            ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/stone.png");
+            new ResourceLocation("minecraft", "textures/gui/advancements/backgrounds/stone.png");
+    private static final ResourceLocation ADVANCEMENT_WIDGETS =
+            new ResourceLocation("minecraft", "textures/gui/advancements/widgets.png");
     private static final Component TITLE =
             Component.translatable("screen.isometricatlas.strike.title");
     private static final Component ARTILLERY_TOOLTIP =
@@ -236,7 +238,8 @@ public final class StrikeTargetScreen extends Screen {
                     active && isHoveredOrFocused()
                             ? AdvancementWidgetType.OBTAINED
                             : AdvancementWidgetType.UNOBTAINED;
-            graphics.blitSprite(type.frameSprite(AdvancementType.TASK), getX(), getY(), width, height);
+            graphics.blit(ADVANCEMENT_WIDGETS, getX(), getY(), FrameType.TASK.getTexture(),
+                    128 + type.getIndex() * 26, width, height);
             if (iconType == 3) {
                 graphics.renderItem(
                         new ItemStack(cn.tryzub.mig29.registry.ModItems.MIG29_DEPLOYER.get()),

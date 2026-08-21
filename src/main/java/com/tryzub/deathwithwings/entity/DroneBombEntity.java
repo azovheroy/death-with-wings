@@ -107,12 +107,12 @@ public class DroneBombEntity extends PrimedTnt {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(BLANK, false);
-        builder.define(ARTILLERY, false);
-        builder.define(MISSILE, false);
-        builder.define(ROCKET, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(BLANK, false);
+        entityData.define(ARTILLERY, false);
+        entityData.define(MISSILE, false);
+        entityData.define(ROCKET, false);
     }
 
     @Override
@@ -287,7 +287,7 @@ public class DroneBombEntity extends PrimedTnt {
 
         if (level().isClientSide) {
             if (tickCount % 9 == 0) {
-                level().addParticle(ParticleTypes.SMALL_GUST,
+                level().addParticle(com.tryzub.deathwithwings.particle.ModParticles.SMALL_GUST.get(),
                         getX(), getY() + 0.08D, getZ(),
                         0.0D,
                         0.0D,

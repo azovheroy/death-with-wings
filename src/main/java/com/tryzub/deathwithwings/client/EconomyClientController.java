@@ -4,10 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.tryzub.deathwithwings.network.ModNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
 
 public final class EconomyClientController {
@@ -22,11 +22,12 @@ public final class EconomyClientController {
 
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_ECONOMY);
-        NeoForge.EVENT_BUS.register(EconomyClientController.class);
+        MinecraftForge.EVENT_BUS.register(EconomyClientController.class);
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         while (OPEN_ECONOMY.consumeClick()) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player == null || ClientDroneController.isControlling()) {

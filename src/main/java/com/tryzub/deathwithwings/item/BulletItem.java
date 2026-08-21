@@ -3,7 +3,7 @@ package com.tryzub.deathwithwings.item;
 import com.tryzub.deathwithwings.client.ConfigurableItemModelRenderer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.function.Consumer;
 

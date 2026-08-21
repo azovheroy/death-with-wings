@@ -1,6 +1,6 @@
 package cn.tryzub.mig29.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
  * User-tunable geometry values. Distances are Minecraft blocks (one block is
@@ -8,42 +8,42 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * the fuselage rather than the full wingspan.
  */
 public final class Mig29Config {
-    public static final ModConfigSpec SPEC;
+    public static final ForgeConfigSpec SPEC;
 
-    public static final ModConfigSpec.DoubleValue COLLISION_HALF_LENGTH;
-    public static final ModConfigSpec.DoubleValue COLLISION_HALF_WIDTH;
-    public static final ModConfigSpec.DoubleValue GEAR_DOWN_HEIGHT;
-    public static final ModConfigSpec.DoubleValue GEAR_DOWN_BOTTOM_OFFSET;
-    public static final ModConfigSpec.DoubleValue GEAR_UP_HEIGHT;
-    public static final ModConfigSpec.DoubleValue GEAR_UP_BOTTOM_OFFSET;
-    public static final ModConfigSpec.DoubleValue COLLISION_TAIL_OFFSET;
-    public static final ModConfigSpec.DoubleValue GEAR_HIDE_PROGRESS;
+    public static final ForgeConfigSpec.DoubleValue COLLISION_HALF_LENGTH;
+    public static final ForgeConfigSpec.DoubleValue COLLISION_HALF_WIDTH;
+    public static final ForgeConfigSpec.DoubleValue GEAR_DOWN_HEIGHT;
+    public static final ForgeConfigSpec.DoubleValue GEAR_DOWN_BOTTOM_OFFSET;
+    public static final ForgeConfigSpec.DoubleValue GEAR_UP_HEIGHT;
+    public static final ForgeConfigSpec.DoubleValue GEAR_UP_BOTTOM_OFFSET;
+    public static final ForgeConfigSpec.DoubleValue COLLISION_TAIL_OFFSET;
+    public static final ForgeConfigSpec.DoubleValue GEAR_HIDE_PROGRESS;
 
-    public static final ModConfigSpec.DoubleValue MODEL_OFFSET_X;
-    public static final ModConfigSpec.DoubleValue MODEL_OFFSET_Y;
-    public static final ModConfigSpec.DoubleValue MODEL_OFFSET_Z;
-    public static final ModConfigSpec.DoubleValue MODEL_OFFSET_GEAR_UP_X;
-    public static final ModConfigSpec.DoubleValue MODEL_OFFSET_GEAR_UP_Y;
-    public static final ModConfigSpec.DoubleValue MODEL_OFFSET_GEAR_UP_Z;
-    public static final ModConfigSpec.DoubleValue ENGINE_EFFECT_OFFSET_X;
-    public static final ModConfigSpec.DoubleValue ENGINE_EFFECT_OFFSET_Y;
-    public static final ModConfigSpec.DoubleValue ENGINE_EFFECT_OFFSET_Z;
-    public static final ModConfigSpec.DoubleValue ENGINE_EFFECT_HALF_SPACING;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_OFFSET_X;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_OFFSET_Y;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_OFFSET_Z;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_ROTATION_X;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_ROTATION_Y;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_ROTATION_Z;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_SCALE;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_MODEL_OFFSET_X;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_MODEL_OFFSET_Y;
-    public static final ModConfigSpec.DoubleValue ITEM_ICON_MODEL_OFFSET_Z;
-    public static final ModConfigSpec.DoubleValue GEAR_NOSE_RETRACTION_DEGREES;
-    public static final ModConfigSpec.DoubleValue GEAR_MAIN_RETRACTION_DEGREES;
+    public static final ForgeConfigSpec.DoubleValue MODEL_OFFSET_X;
+    public static final ForgeConfigSpec.DoubleValue MODEL_OFFSET_Y;
+    public static final ForgeConfigSpec.DoubleValue MODEL_OFFSET_Z;
+    public static final ForgeConfigSpec.DoubleValue MODEL_OFFSET_GEAR_UP_X;
+    public static final ForgeConfigSpec.DoubleValue MODEL_OFFSET_GEAR_UP_Y;
+    public static final ForgeConfigSpec.DoubleValue MODEL_OFFSET_GEAR_UP_Z;
+    public static final ForgeConfigSpec.DoubleValue ENGINE_EFFECT_OFFSET_X;
+    public static final ForgeConfigSpec.DoubleValue ENGINE_EFFECT_OFFSET_Y;
+    public static final ForgeConfigSpec.DoubleValue ENGINE_EFFECT_OFFSET_Z;
+    public static final ForgeConfigSpec.DoubleValue ENGINE_EFFECT_HALF_SPACING;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_OFFSET_X;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_OFFSET_Y;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_OFFSET_Z;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_ROTATION_X;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_ROTATION_Y;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_ROTATION_Z;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_SCALE;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_MODEL_OFFSET_X;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_MODEL_OFFSET_Y;
+    public static final ForgeConfigSpec.DoubleValue ITEM_ICON_MODEL_OFFSET_Z;
+    public static final ForgeConfigSpec.DoubleValue GEAR_NOSE_RETRACTION_DEGREES;
+    public static final ForgeConfigSpec.DoubleValue GEAR_MAIN_RETRACTION_DEGREES;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
         builder.comment(
                 "MiG-29 collision and visual alignment settings.",

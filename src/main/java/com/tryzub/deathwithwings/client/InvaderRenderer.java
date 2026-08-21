@@ -27,15 +27,15 @@ import net.minecraft.world.item.ItemStack;
 
 public final class InvaderRenderer extends HumanoidMobRenderer<InvaderEntity, PlayerModel<InvaderEntity>> {
     private static final ResourceLocation INVADER_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("deathwithwings", "textures/entity/invader.png");
+            new ResourceLocation("deathwithwings", "textures/entity/invader.png");
     private static final ResourceLocation DESERTER_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("deathwithwings", "textures/entity/deserter.png");
+            new ResourceLocation("deathwithwings", "textures/entity/deserter.png");
     private static final ResourceLocation FREEDOM_RANK_1 =
-            ResourceLocation.fromNamespaceAndPath("deathwithwings", "textures/entity/freedom_rank_1.png");
+            new ResourceLocation("deathwithwings", "textures/entity/freedom_rank_1.png");
     private static final ResourceLocation FREEDOM_RANK_2 =
-            ResourceLocation.fromNamespaceAndPath("deathwithwings", "textures/entity/freedom_rank_2.png");
+            new ResourceLocation("deathwithwings", "textures/entity/freedom_rank_2.png");
     private static final ResourceLocation FREEDOM_RANK_3 =
-            ResourceLocation.fromNamespaceAndPath("deathwithwings", "textures/entity/freedom_rank_3.png");
+            new ResourceLocation("deathwithwings", "textures/entity/freedom_rank_3.png");
     private static final double RANK_ICON_TRANSLATION_X = 0.52D;
     private static final double RANK_ICON_TRANSLATION_Y = -0.34D;
     private static final double RANK_ICON_TRANSLATION_Z = -0.08D;
@@ -163,12 +163,13 @@ public final class InvaderRenderer extends HumanoidMobRenderer<InvaderEntity, Pl
 
         private static void addVertex(VertexConsumer vertices, PoseStack.Pose pose,
                                       float x, float y, float z, float u, float v, int packedLight, float normalZ) {
-            vertices.addVertex(pose, x, y, z)
-                    .setColor(255, 255, 255, 255)
-                    .setUv(u, v)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(packedLight)
-                    .setNormal(pose, 0.0F, 0.0F, normalZ);
+        vertices.vertex(pose.pose(), x, y, z)
+                .color(255, 255, 255, 255)
+                .uv(u, v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(packedLight)
+                .normal(pose.normal(), 0.0F, 0.0F, normalZ)
+                .endVertex();
         }
     }
 

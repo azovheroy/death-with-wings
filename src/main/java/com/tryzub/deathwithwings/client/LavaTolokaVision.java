@@ -3,12 +3,12 @@ package com.tryzub.deathwithwings.client;
 import com.tryzub.deathwithwings.DeathWithWingsMod;
 import com.tryzub.deathwithwings.entity.LavaTolokaEntity;
 import net.minecraft.world.level.material.FogType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = DeathWithWingsMod.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = DeathWithWingsMod.MODID, value = Dist.CLIENT)
 public final class LavaTolokaVision {
     private LavaTolokaVision() {
     }

@@ -3,11 +3,11 @@ package com.tryzub.deathwithwings.config;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /** Adjustments that apply only while a model is held in first or third person. */
 public final class HeldItemModelConfig {
-    public static final ModConfigSpec SPEC;
+    public static final ForgeConfigSpec SPEC;
     public static final Values HEADGEAR;
     public static final Values BOMB;
     public static final Values BULLET;
@@ -16,7 +16,7 @@ public final class HeldItemModelConfig {
     public static final PositionValues FPV;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         // User-calibrated values from death-with-wings-held-models.toml (2026-08-14).
         HEADGEAR = define(builder, "remoteHeadgear", 0.05, 0.0, 0.0, 0.0, -45.0, 0.0, 0.6);
         BOMB = define(builder, "bomb", 0.2, -0.1, 0.1, -135.0, -45.0, 0.0, 1.0);
@@ -27,7 +27,7 @@ public final class HeldItemModelConfig {
         SPEC = builder.build();
     }
 
-    private static PositionValues definePosition(ModConfigSpec.Builder builder, String name,
+    private static PositionValues definePosition(ForgeConfigSpec.Builder builder, String name,
                                                  double x, double y, double z) {
         builder.comment("Held-model position adjustment for " + name
                         + ". Inventory and dropped-item models are unaffected.")
@@ -40,7 +40,7 @@ public final class HeldItemModelConfig {
         return values;
     }
 
-    private static Values define(ModConfigSpec.Builder builder, String name,
+    private static Values define(ForgeConfigSpec.Builder builder, String name,
                                  double x, double y, double z,
                                  double rx, double ry, double rz, double scale) {
         builder.comment("Held-model adjustment for " + name + ". Inventory and dropped-item models are unaffected.")
@@ -64,30 +64,26 @@ public final class HeldItemModelConfig {
     }
 
     public static float apply(PoseStack pose, Values values) {
-        // These values were deliberately frozen before release and the config
-        // file is no longer registered. NeoForge rejects ConfigValue#get()
-        // before a spec has been loaded, so render directly from the authored
-        // defaults instead of depending on an external config lifecycle.
-        pose.translate(values.offsetX().getDefault(), values.offsetY().getDefault(), values.offsetZ().getDefault());
-        pose.mulPose(Axis.XP.rotationDegrees(values.rotationX().getDefault().floatValue()));
-        pose.mulPose(Axis.YP.rotationDegrees(values.rotationY().getDefault().floatValue()));
-        pose.mulPose(Axis.ZP.rotationDegrees(values.rotationZ().getDefault().floatValue()));
-        return values.scaleMultiplier().getDefault().floatValue();
+        pose.translate(values.offsetX().get(), values.offsetY().get(), values.offsetZ().get());
+        pose.mulPose(Axis.XP.rotationDegrees(values.rotationX().get().floatValue()));
+        pose.mulPose(Axis.YP.rotationDegrees(values.rotationY().get().floatValue()));
+        pose.mulPose(Axis.ZP.rotationDegrees(values.rotationZ().get().floatValue()));
+        return values.scaleMultiplier().get().floatValue();
     }
 
     public static void applyPosition(PoseStack pose, PositionValues values) {
-        pose.translate(values.offsetX().getDefault(), values.offsetY().getDefault(), values.offsetZ().getDefault());
+        pose.translate(values.offsetX().get(), values.offsetY().get(), values.offsetZ().get());
     }
 
-    public record Values(ModConfigSpec.DoubleValue offsetX, ModConfigSpec.DoubleValue offsetY,
-                         ModConfigSpec.DoubleValue offsetZ, ModConfigSpec.DoubleValue rotationX,
-                         ModConfigSpec.DoubleValue rotationY, ModConfigSpec.DoubleValue rotationZ,
-                         ModConfigSpec.DoubleValue scaleMultiplier) {
+    public record Values(ForgeConfigSpec.DoubleValue offsetX, ForgeConfigSpec.DoubleValue offsetY,
+                         ForgeConfigSpec.DoubleValue offsetZ, ForgeConfigSpec.DoubleValue rotationX,
+                         ForgeConfigSpec.DoubleValue rotationY, ForgeConfigSpec.DoubleValue rotationZ,
+                         ForgeConfigSpec.DoubleValue scaleMultiplier) {
     }
 
-    public record PositionValues(ModConfigSpec.DoubleValue offsetX,
-                                 ModConfigSpec.DoubleValue offsetY,
-                                 ModConfigSpec.DoubleValue offsetZ) {
+    public record PositionValues(ForgeConfigSpec.DoubleValue offsetX,
+                                 ForgeConfigSpec.DoubleValue offsetY,
+                                 ForgeConfigSpec.DoubleValue offsetZ) {
     }
 
     private HeldItemModelConfig() {

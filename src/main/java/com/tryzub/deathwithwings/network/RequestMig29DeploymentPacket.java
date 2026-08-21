@@ -11,7 +11,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 /** Server-authoritative purchase and deployment of a MiG-29 from the atlas. */
 public record RequestMig29DeploymentPacket(double targetX, int targetY, double targetZ) {
@@ -27,7 +29,8 @@ public record RequestMig29DeploymentPacket(double targetX, int targetY, double t
         return new RequestMig29DeploymentPacket(buf.readDouble(), buf.readInt(), buf.readDouble());
     }
 
-    public static void handle(RequestMig29DeploymentPacket packet, LegacyPacketContext context) {
+    public static void handle(RequestMig29DeploymentPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         ServerPlayer player = context.getSender();
         if (player == null || !EconomyService.requireReconnaissanceAccess(player)) return;
         ServerLevel level = player.serverLevel();

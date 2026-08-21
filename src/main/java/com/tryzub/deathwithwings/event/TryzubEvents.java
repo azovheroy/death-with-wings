@@ -12,16 +12,16 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public final class TryzubEvents {
     private TryzubEvents() {
     }
 
     @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent.Pre event) {
+    public static void onLivingDamage(LivingDamageEvent event) {
         Entity directEntity = event.getSource().getDirectEntity();
         if (!(event.getSource().getEntity() instanceof Player player)
                 || directEntity != player
@@ -29,7 +29,7 @@ public final class TryzubEvents {
             return;
         }
 
-        event.setNewDamage(Math.max(event.getNewDamage(), TryzubItem.scaledAttackDamage(player)));
+        event.setAmount(Math.max(event.getAmount(), TryzubItem.scaledAttackDamage(player)));
     }
 
     @SubscribeEvent

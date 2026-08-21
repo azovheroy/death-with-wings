@@ -2,24 +2,27 @@ package cn.tryzub.mig29.client;
 
 import cn.tryzub.mig29.Mig29Mod;
 import cn.tryzub.mig29.entity.Mig29Entity;
+import com.mojang.logging.LogUtils;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+
 
 /**
  * Owns the external flight-view session independently of the player's normal
@@ -27,12 +30,13 @@ import org.lwjgl.glfw.GLFW;
  * used by the user's Death With Wings drone controller, with an invisible
  * client-only proxy so the MiG itself remains renderable in chase view.
  */
-@net.neoforged.fml.common.EventBusSubscriber(modid = Mig29Mod.HOST_MOD_ID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = Mig29Mod.HOST_MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class FlightViewController {
     public static final double CAMERA_DISTANCE = 22.0;
     private static final float CAMERA_HEIGHT = 6.0F;
     private static final float DEFAULT_DOWNWARD_PITCH = 16.0F;
     private static final int RECENTER_DELAY_TICKS = 10;
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private static int activePlaneId = -1;
     private static Entity previousCameraEntity;
@@ -84,7 +88,8 @@ public final class FlightViewController {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
         Mig29Entity riddenPlane = minecraft.player != null
                 && minecraft.player.getVehicle() instanceof Mig29Entity plane ? plane : null;
@@ -129,6 +134,7 @@ public final class FlightViewController {
         if (blocksDismount
                 || minecraft.options.keyTogglePerspective.matches(event.getKey(), event.getScanCode())
                 || isBlockedGameplayKey(minecraft, event.getKey(), event.getScanCode())) {
+            if (event.isCancelable()) event.setCanceled(true);
             if (blocksDismount) drainKey(minecraft.options.keyShift);
             forceFlightCamera(minecraft);
             drainBlockedGameplayInputs(minecraft);
@@ -190,6 +196,7 @@ public final class FlightViewController {
         cameraProxy.setInvisible(true);
         cameraProxy.setNoGravity(true);
         updateCameraProxy(plane, true);
+        installHudLayer(minecraft);
         forceFlightCamera(minecraft);
         resetPlayerView(minecraft);
     }
@@ -289,6 +296,7 @@ public final class FlightViewController {
             minecraft.player.getInventory().selected = frozenHotbarSlot;
             resetPlayerView(minecraft);
         }
+        restoreHudLayer(minecraft);
         if (engineSound != null) {
             engineSound.stopSound();
             engineSound = null;
@@ -367,4 +375,11 @@ public final class FlightViewController {
         keyMapping.setDown(false);
     }
 
+    private static void installHudLayer(Minecraft minecraft) {
+        // Registered once through RegisterGuiOverlaysEvent in Forge 1.20.1.
+    }
+
+    private static void restoreHudLayer(Minecraft minecraft) {
+        // Forge owns the overlay lifecycle; state checks determine visibility.
+    }
 }

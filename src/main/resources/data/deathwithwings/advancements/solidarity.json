@@ -2,24 +2,20 @@
   "parent": "deathwithwings:root",
   "display": {
     "icon": {
-      "id": "minecraft:player_head",
-      "components": {
-        "minecraft:profile": {
-          "name": "MHF_Pig"
-        }
-      }
+      "item": "deathwithwings:solidarity_icon",
+      "nbt": "{Enchantments:[{}]}"
     },
     "title": {
-      "translate": "advancements.deathwithwings.cargo_200.title"
+      "translate": "advancements.deathwithwings.solidarity.title"
     },
     "description": {
-      "translate": "advancements.deathwithwings.cargo_200.description"
+      "translate": "advancements.deathwithwings.solidarity.description"
     },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
     "x": 1.5,
-    "y": 2.25
+    "y": 3.75
   },
   "criteria": {
     "done": {

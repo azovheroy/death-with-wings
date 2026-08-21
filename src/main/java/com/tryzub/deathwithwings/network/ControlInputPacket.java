@@ -6,7 +6,9 @@ import com.tryzub.deathwithwings.entity.TolokaEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 public record ControlInputPacket(int droneId, int forward, int strafe, int vertical, float yaw, float cameraPitch) {
     public static void encode(ControlInputPacket packet, FriendlyByteBuf buf) {
@@ -28,7 +30,8 @@ public record ControlInputPacket(int droneId, int forward, int strafe, int verti
                 buf.readFloat());
     }
 
-    public static void handle(ControlInputPacket packet, LegacyPacketContext context) {
+    public static void handle(ControlInputPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         ServerPlayer player = context.getSender();
         if (player == null) {
             return;

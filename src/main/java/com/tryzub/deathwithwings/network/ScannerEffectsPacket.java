@@ -4,7 +4,11 @@ import com.tryzub.deathwithwings.client.ScannerEffectClientState;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+import net.minecraftforge.fml.DistExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,10 +44,9 @@ public record ScannerEffectsPacket(int entityId, List<EffectEntry> effects) {
         return new ScannerEffectsPacket(entityId, entries);
     }
 
-    public static void handle(ScannerEffectsPacket packet, LegacyPacketContext context) {
-        if (context.isClientSide()) {
-            ScannerEffectClientState.update(packet);
-        }
+    public static void handle(ScannerEffectsPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ScannerEffectClientState.update(packet));
     }
 
     public record EffectEntry(String descriptionId, int amplifier, int duration, boolean infinite) {

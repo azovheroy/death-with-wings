@@ -7,7 +7,7 @@ import com.tryzub.deathwithwings.entity.FpvDroneEntity;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.item.RemoteControlHeadgear;
 import com.tryzub.deathwithwings.world.InvaderSpawnUnlockData;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
@@ -117,7 +117,7 @@ public final class ModAdvancements {
 
     private static void award(ServerPlayer player, String path) {
         MinecraftServer server = player.server;
-        AdvancementHolder advancement = server.getAdvancements().get(DeathWithWingsMod.id(path));
+        Advancement advancement = server.getAdvancements().getAdvancement(DeathWithWingsMod.id(path));
         if (advancement == null) {
             return;
         }
@@ -125,7 +125,7 @@ public final class ModAdvancements {
     }
 
     private static boolean hasAdvancement(ServerPlayer player, String path) {
-        AdvancementHolder advancement = player.server.getAdvancements().get(DeathWithWingsMod.id(path));
+        Advancement advancement = player.server.getAdvancements().getAdvancement(DeathWithWingsMod.id(path));
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 

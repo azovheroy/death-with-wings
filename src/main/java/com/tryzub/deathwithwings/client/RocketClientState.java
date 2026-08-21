@@ -22,7 +22,7 @@ public final class RocketClientState {
     }
 
     public static void render(GuiGraphics graphics) {
-        renderAt(graphics, 24, false);
+        renderAt(graphics, RemoteHelmetHudOverlay.strikeStatusY(graphics), false);
     }
 
     public static void renderOnAtlas(GuiGraphics graphics, int y) {
@@ -53,16 +53,11 @@ public final class RocketClientState {
                 minecraft.font.width(I18n.get(
                         "hud.deathwithwings.strike.mlrs.active",
                         888.88D)));
-        boolean helmetHud = RemoteHelmetHudOverlay.isActive() && !allowScreen;
-        int drawX = helmetHud
-                ? RemoteHelmetHudOverlay.strikeStatusX(graphics, stableWidth)
-                : (graphics.guiWidth() - stableWidth) / 2;
-        int drawY = helmetHud ? RemoteHelmetHudOverlay.strikeStatusY(graphics) : y;
         graphics.drawString(
                 minecraft.font,
                 text,
-                drawX,
-                drawY,
+                RemoteHelmetHudOverlay.strikeStatusX(graphics, stableWidth),
+                y,
                 0xffff5555,
                 false);
     }

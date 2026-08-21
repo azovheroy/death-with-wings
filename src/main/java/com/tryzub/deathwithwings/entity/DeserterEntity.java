@@ -1,8 +1,6 @@
 package com.tryzub.deathwithwings.entity;
 
 import com.tryzub.deathwithwings.sound.ModSounds;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,6 +22,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.tags.DamageTypeTags;
 import com.tryzub.deathwithwings.item.IntercomItem;
 import com.tryzub.deathwithwings.item.ModItems;
 import net.minecraft.world.level.GameRules;
@@ -62,13 +62,13 @@ public final class DeserterEntity extends InvaderEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(FOOD_LEVEL, MAX_FOOD_LEVEL);
-        builder.define(SATURATION_LEVEL, 5.0F);
-        builder.define(EXHAUSTION_LEVEL, 0.0F);
-        builder.define(COMBAT_LEVEL, 0);
-        builder.define(LEVEL_KILLS, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(FOOD_LEVEL, MAX_FOOD_LEVEL);
+        entityData.define(SATURATION_LEVEL, 5.0F);
+        entityData.define(EXHAUSTION_LEVEL, 0.0F);
+        entityData.define(COMBAT_LEVEL, 0);
+        entityData.define(LEVEL_KILLS, 0);
     }
 
     @Override
@@ -103,7 +103,7 @@ public final class DeserterEntity extends InvaderEntity {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
-        FoodProperties food = stack.get(DataComponents.FOOD);
+        FoodProperties food = stack.getItem().getFoodProperties();
         if (food != null) {
             if (getFoodLevel() >= MAX_FOOD_LEVEL) {
                 return InteractionResult.sidedSuccess(level().isClientSide);
@@ -168,13 +168,13 @@ public final class DeserterEntity extends InvaderEntity {
 
     @Override
     protected void hurtArmor(DamageSource source, float amount) {
-        doHurtEquipment(source, amount,
+        hurtEquipment(source, amount,
                 EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
     }
 
     @Override
     protected void hurtHelmet(DamageSource source, float amount) {
-        doHurtEquipment(source, amount, EquipmentSlot.HEAD);
+        hurtEquipment(source, amount, EquipmentSlot.HEAD);
     }
 
     @Override
@@ -238,8 +238,21 @@ public final class DeserterEntity extends InvaderEntity {
     }
 
     private void eat(FoodProperties food) {
-        setFoodLevel(Math.min(food.nutrition() + getFoodLevel(), MAX_FOOD_LEVEL));
-        setSaturationLevel(Math.min(getSaturationLevel() + food.nutrition() * food.saturation() * 2.0F, getFoodLevel()));
+        setFoodLevel(Math.min(food.getNutrition() + getFoodLevel(), MAX_FOOD_LEVEL));
+        setSaturationLevel(Math.min(getSaturationLevel()
+                + food.getNutrition() * food.getSaturationModifier() * 2.0F, getFoodLevel()));
+    }
+
+    private void hurtEquipment(DamageSource source, float amount, EquipmentSlot... slots) {
+        if (amount <= 0.0F) return;
+        int durabilityDamage = Math.max(1, (int) (amount / 4.0F));
+        for (EquipmentSlot slot : slots) {
+            ItemStack stack = getItemBySlot(slot);
+            if ((!source.is(DamageTypeTags.IS_FIRE) || !stack.getItem().isFireResistant())
+                    && stack.getItem() instanceof ArmorItem) {
+                stack.hurtAndBreak(durabilityDamage, this, wearer -> wearer.broadcastBreakEvent(slot));
+            }
+        }
     }
 
     private void tickFoodHealing() {
@@ -298,7 +311,7 @@ public final class DeserterEntity extends InvaderEntity {
         }
     }
 
-    private void addPermanentEffect(Holder<MobEffect> effect, int amplifier) {
+    private void addPermanentEffect(MobEffect effect, int amplifier) {
         addEffect(new MobEffectInstance(effect, EFFECT_REFRESH_TICKS + 40, amplifier, true, false, false));
     }
 

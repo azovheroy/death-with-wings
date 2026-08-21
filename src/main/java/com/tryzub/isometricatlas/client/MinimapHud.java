@@ -6,9 +6,6 @@ import com.tryzub.deathwithwings.client.MissileClientState;
 import com.tryzub.deathwithwings.client.RocketClientState;
 import com.tryzub.isometricatlas.client.render.VanillaAtlasStyle;
 import com.tryzub.deathwithwings.item.RemoteControlHeadgear;
-import com.tryzub.deathwithwings.client.ClientDroneController;
-import cn.tryzub.mig29.client.FlightViewController;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -16,11 +13,12 @@ public final class MinimapHud {
     private MinimapHud() {
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void installHudLayer(Minecraft minecraft) {
+        // Registered once through RegisterGuiOverlaysEvent in Forge 1.20.1.
+    }
+
+    public static void render(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (ClientDroneController.isControlling() || FlightViewController.isActive()) {
-            return;
-        }
         if (minecraft.player != null
                 && minecraft.player.isSpectator()
                 && RemoteControlHeadgear.isWearing(minecraft.player)) {
@@ -33,6 +31,7 @@ public final class MinimapHud {
         if (minecraft.level == null
                 || minecraft.player == null
                 || minecraft.player.isSpectator()
+                || MapAccessGuard.isBlocked(minecraft)
                 || minecraft.screen != null
                 || minecraft.options.hideGui
                 || !LiveImageSettings.accessEnabled()

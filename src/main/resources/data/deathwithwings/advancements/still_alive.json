@@ -2,10 +2,8 @@
   "parent": "deathwithwings:glory_forever",
   "display": {
     "icon": {
-      "id": "deathwithwings:still_alive_icon",
-      "components": {
-        "minecraft:enchantment_glint_override": true
-      }
+      "item": "deathwithwings:still_alive_icon",
+      "nbt": "{Enchantments:[{}]}"
     },
     "title": {
       "translate": "advancements.deathwithwings.still_alive.title"

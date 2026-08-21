@@ -2,7 +2,9 @@ package cn.tryzub.mig29.network;
 
 import cn.tryzub.mig29.entity.Mig29Entity;
 import net.minecraft.network.FriendlyByteBuf;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 public record FlightInputPacket(int planeId, int controls, int targetId,
                                 boolean grounded, boolean highSpeedBlockImpact,
@@ -32,7 +34,8 @@ public record FlightInputPacket(int planeId, int controls, int targetId,
         buf.writeFloat(packet.rudder); buf.writeFloat(packet.stabilator); buf.writeFloat(packet.aileron);
         buf.writeBoolean(packet.airborne); buf.writeBoolean(packet.stalled);
     }
-    public static void handle(FlightInputPacket packet, LegacyPacketContext context) {
+    public static void handle(FlightInputPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null) {
             var entity = sender.level().getEntity(packet.planeId);

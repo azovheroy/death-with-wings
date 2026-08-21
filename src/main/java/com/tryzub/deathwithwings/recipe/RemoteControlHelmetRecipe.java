@@ -1,30 +1,31 @@
 package com.tryzub.deathwithwings.recipe;
 
 import com.tryzub.deathwithwings.item.ModItems;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /** Dynamic assembly/disassembly recipe that keeps the vanilla helmet's wear level. */
 public final class RemoteControlHelmetRecipe extends CustomRecipe {
-    public RemoteControlHelmetRecipe(CraftingBookCategory category) {
-        super(category);
+    public RemoteControlHelmetRecipe(ResourceLocation id, CraftingBookCategory category) {
+        super(id, category);
     }
 
     @Override
-    public boolean matches(CraftingInput input, Level level) {
+    public boolean matches(CraftingContainer input, Level level) {
         ItemStack visor = ItemStack.EMPTY;
         ItemStack helmet = ItemStack.EMPTY;
         ItemStack integrated = ItemStack.EMPTY;
         int occupied = 0;
-        for (int i = 0; i < input.size(); i++) {
+        for (int i = 0; i < input.getContainerSize(); i++) {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
             occupied++;
@@ -38,13 +39,13 @@ public final class RemoteControlHelmetRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        for (int i = 0; i < input.size(); i++) {
+    public ItemStack assemble(CraftingContainer input, RegistryAccess registries) {
+        for (int i = 0; i < input.getContainerSize(); i++) {
             ItemStack stack = input.getItem(i);
             Item integrated = vanillaToIntegrated(stack.getItem());
             if (integrated != null) {
                 ItemStack result = new ItemStack(integrated);
-                result.setDamageValue(stack.getDamageValue());
+                if (stack.hasTag()) result.setTag(stack.getTag().copy());
                 return result;
             }
             if (integratedToVanilla(stack.getItem()) != null) {
@@ -55,14 +56,14 @@ public final class RemoteControlHelmetRecipe extends CustomRecipe {
     }
 
     @Override
-    public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
-        NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
-        for (int i = 0; i < input.size(); i++) {
+    public NonNullList<ItemStack> getRemainingItems(CraftingContainer input) {
+        NonNullList<ItemStack> remaining = NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
+        for (int i = 0; i < input.getContainerSize(); i++) {
             ItemStack stack = input.getItem(i);
             Item vanilla = integratedToVanilla(stack.getItem());
             if (vanilla != null) {
                 ItemStack returned = new ItemStack(vanilla);
-                returned.setDamageValue(stack.getDamageValue());
+                if (stack.hasTag()) returned.setTag(stack.getTag().copy());
                 remaining.set(i, returned);
             }
         }

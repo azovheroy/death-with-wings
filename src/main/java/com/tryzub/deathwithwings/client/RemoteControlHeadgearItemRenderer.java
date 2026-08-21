@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.DyeableLeatherItem;
 
 /** Renders the same three-dimensional helmet and visor geometry used on the player. */
 public final class RemoteControlHeadgearItemRenderer extends BlockEntityWithoutLevelRenderer {
@@ -55,10 +55,16 @@ public final class RemoteControlHeadgearItemRenderer extends BlockEntityWithoutL
             ResourceLocation armorTexture = armorTexture(stack);
             VertexConsumer armor = buffers.getBuffer(RenderType.entityCutoutNoCull(armorTexture));
             if (stack.is(ModItems.LEATHER_REMOTE_CONTROL_HELMET.get())) {
-                int rgb = DyedItemColor.getOrDefault(stack, DyedItemColor.LEATHER_COLOR);
-                armorModel.head.render(pose, armor, light, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+                int rgb = stack.getItem() instanceof DyeableLeatherItem dyeable
+                        ? dyeable.getColor(stack)
+                        : DyeableLeatherItem.DEFAULT_LEATHER_COLOR;
+                float red = (rgb >> 16 & 255) / 255.0F;
+                float green = (rgb >> 8 & 255) / 255.0F;
+                float blue = (rgb & 255) / 255.0F;
+                armorModel.head.render(pose, armor, light, OverlayTexture.NO_OVERLAY,
+                        red, green, blue, 1.0F);
                 VertexConsumer overlayConsumer = buffers.getBuffer(RenderType.entityCutoutNoCull(
-                        ResourceLocation.withDefaultNamespace(
+                        new ResourceLocation("minecraft",
                                 "textures/models/armor/leather_layer_1_overlay.png")));
                 armorModel.head.render(pose, overlayConsumer, light, OverlayTexture.NO_OVERLAY);
             } else {
@@ -80,6 +86,6 @@ public final class RemoteControlHeadgearItemRenderer extends BlockEntityWithoutL
         else if (stack.is(ModItems.DIAMOND_REMOTE_CONTROL_HELMET.get())) material = "diamond";
         else if (stack.is(ModItems.NETHERITE_REMOTE_CONTROL_HELMET.get())) material = "netherite";
         else material = "turtle";
-        return ResourceLocation.withDefaultNamespace("textures/models/armor/" + material + "_layer_1.png");
+        return new ResourceLocation("minecraft", "textures/models/armor/" + material + "_layer_1.png");
     }
 }

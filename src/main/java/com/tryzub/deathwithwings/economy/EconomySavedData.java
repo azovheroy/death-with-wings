@@ -1,6 +1,5 @@
 package com.tryzub.deathwithwings.economy;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -16,16 +15,16 @@ import java.util.UUID;
 public final class EconomySavedData extends SavedData {
     private static final String DATA_NAME = "deathwithwings_economy";
     private static final long FUNDRAISER_COOLDOWN_TICKS = EconomyRules.TICKS_PER_DAY * 3L;
-    private static final Factory<EconomySavedData> FACTORY =
-            new Factory<>(EconomySavedData::new, EconomySavedData::load, null);
-
     private final Map<UUID, Account> accounts = new HashMap<>();
 
     public static EconomySavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(
+                EconomySavedData::load,
+                EconomySavedData::new,
+                DATA_NAME);
     }
 
-    public static EconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static EconomySavedData load(CompoundTag tag) {
         EconomySavedData data = new EconomySavedData();
         ListTag entries = tag.getList("Accounts", Tag.TAG_COMPOUND);
         for (int i = 0; i < entries.size(); i++) {
@@ -50,7 +49,7 @@ public final class EconomySavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public CompoundTag save(CompoundTag tag) {
         ListTag entries = new ListTag();
         for (Map.Entry<UUID, Account> mapEntry : accounts.entrySet()) {
             Account account = mapEntry.getValue();

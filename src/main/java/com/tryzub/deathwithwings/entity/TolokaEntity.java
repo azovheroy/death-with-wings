@@ -18,6 +18,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -66,6 +67,11 @@ public class TolokaEntity extends Entity {
 
     private static final EntityDataAccessor<Float> HEALTH =
             SynchedEntityData.defineId(TolokaEntity.class, EntityDataSerializers.FLOAT);
+
+    @Override
+    protected float getEyeHeight(Pose pose, EntityDimensions dimensions) {
+        return CAMERA_HEIGHT_FROM_BASE;
+    }
     private static final EntityDataAccessor<Boolean> CONTROLLED =
             SynchedEntityData.defineId(TolokaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> CAMERA_PITCH =
@@ -97,15 +103,15 @@ public class TolokaEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(HEALTH, MAX_HEALTH);
-        builder.define(CONTROLLED, false);
-        builder.define(CAMERA_PITCH, 0.0F);
-        builder.define(BODY_ROLL, 0.0F);
-        builder.define(HORIZONTAL_SPEED, 0.0F);
-        builder.define(VERTICAL_SPEED_DATA, 0.0F);
-        builder.define(TOTAL_SPEED, 0.0F);
-        builder.define(DETONATION_PROGRESS, 0);
+    protected void defineSynchedData() {
+        entityData.define(HEALTH, MAX_HEALTH);
+        entityData.define(CONTROLLED, false);
+        entityData.define(CAMERA_PITCH, 0.0F);
+        entityData.define(BODY_ROLL, 0.0F);
+        entityData.define(HORIZONTAL_SPEED, 0.0F);
+        entityData.define(VERTICAL_SPEED_DATA, 0.0F);
+        entityData.define(TOTAL_SPEED, 0.0F);
+        entityData.define(DETONATION_PROGRESS, 0);
     }
 
     @Override
@@ -571,10 +577,7 @@ public class TolokaEntity extends Entity {
             return InteractionResult.PASS;
         }
         ItemStack held = player.getItemInHand(hand);
-        if (held.is(ModItems.DRONE_REPAIR_KIT.get())) {
-            if (isControlled()) {
-                return InteractionResult.FAIL;
-            }
+        if (held.is(ModItems.DRONE_REPAIR_KIT.get()) && !isControlled()) {
             if (!level().isClientSide) {
                 float missing = MAX_HEALTH - getDroneHealth();
                 int available = held.getMaxDamage() - held.getDamageValue();
@@ -582,7 +585,7 @@ public class TolokaEntity extends Entity {
                 if (repair > 0) {
                     setDroneHealth(getDroneHealth() + repair);
                     if (!player.getAbilities().instabuild) {
-                        held.hurtAndBreak(repair, player, LivingEntity.getSlotForHand(hand));
+                        held.hurtAndBreak(repair, player, living -> living.broadcastBreakEvent(hand));
                     }
                     player.displayClientMessage(
                             net.minecraft.network.chat.Component.translatable("message.deathwithwings.drone_repaired"),

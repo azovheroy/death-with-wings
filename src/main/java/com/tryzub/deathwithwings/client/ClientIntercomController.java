@@ -1,25 +1,30 @@
 package com.tryzub.deathwithwings.client;
 
-import com.tryzub.deathwithwings.DeathWithWingsMod;
 import com.tryzub.deathwithwings.item.IntercomItem;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.network.ModNetworking;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
+
 
 public final class ClientIntercomController {
     private ClientIntercomController() {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.register(ClientIntercomController.class);
+        MinecraftForge.EVENT_BUS.register(ClientIntercomController.class);
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
     }
 
     @SubscribeEvent
@@ -39,10 +44,11 @@ public final class ClientIntercomController {
         ModNetworking.toggleIntercomMode();
     }
 
-    public static void renderHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void renderHud(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen != null || minecraft.player == null || !isHoldingIntercom()
-                || ClientDroneController.isControlling() || cn.tryzub.mig29.client.FlightViewController.isActive()) {
+                || ClientDroneController.isControlling()
+                || cn.tryzub.mig29.client.FlightViewController.isActive()) {
             return;
         }
 

@@ -3,7 +3,6 @@ package com.tryzub.deathwithwings.item;
 import com.tryzub.deathwithwings.entity.AkBulletEntity;
 import com.tryzub.deathwithwings.network.ModNetworking;
 import com.tryzub.deathwithwings.sound.ModSounds;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,17 +47,16 @@ public class Ak47Item extends Item {
         if (!stack.is(ModItems.AK47.get())) {
             return false;
         }
-        CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-        return data.copyTag().getBoolean(AUTOMATIC_TAG);
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.getBoolean(AUTOMATIC_TAG);
     }
 
     public static void setAutomatic(ItemStack stack, boolean automatic) {
         if (!stack.is(ModItems.AK47.get())) {
             return;
         }
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = stack.getOrCreateTag();
         tag.putBoolean(AUTOMATIC_TAG, automatic);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     public static boolean toggleAutomatic(ItemStack stack) {
@@ -132,7 +129,7 @@ public class Ak47Item extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) {
         return 72000;
     }
 

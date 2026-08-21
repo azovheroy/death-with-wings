@@ -25,7 +25,7 @@ public class AkBulletEntity extends AbstractArrow {
     }
 
     public AkBulletEntity(Level level, LivingEntity owner, double x, double y, double z) {
-        super(ModEntities.AK_BULLET.get(), owner, level, ItemStack.EMPTY, null);
+        super(ModEntities.AK_BULLET.get(), owner, level);
         pickup = Pickup.DISALLOWED;
         setPos(x, y, z);
     }
@@ -81,7 +81,7 @@ public class AkBulletEntity extends AbstractArrow {
     private void sendHitSound() {
         level().playSound(null, getX(), getY(), getZ(),
                 ModSounds.AK47_HIT.get(), SoundSource.PLAYERS, 0.85F,
-                1.2F + getRandom().nextFloat() * 0.18F);
+                1.2F + random.nextFloat() * 0.18F);
     }
 
     @Override
@@ -90,7 +90,7 @@ public class AkBulletEntity extends AbstractArrow {
     }
 
     @Override
-    protected ItemStack getDefaultPickupItem() {
+    protected ItemStack getPickupItem() {
         return ItemStack.EMPTY;
     }
 

@@ -2,7 +2,7 @@
   "parent": "deathwithwings:death_scream",
   "display": {
     "icon": {
-      "id": "minecraft:skeleton_skull"
+      "item": "minecraft:skeleton_skull"
     },
     "title": {
       "translate": "advancements.deathwithwings.four_generations.title"

@@ -4,6 +4,7 @@ import com.tryzub.deathwithwings.damage.ModDamageTypes;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.sound.ModSounds;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -21,17 +22,20 @@ public class TryzubEntity extends AbstractArrow {
 
     private boolean dealtDamage;
     public int clientSideReturnTickCount;
+    private ItemStack pickupItem = ItemStack.EMPTY;
 
     public TryzubEntity(EntityType<? extends TryzubEntity> type, Level level) {
         super(type, level);
     }
 
     public TryzubEntity(EntityType<? extends TryzubEntity> type, Level level, LivingEntity owner, ItemStack stack) {
-        super(type, owner, level, stack.copyWithCount(1), null);
+        super(type, owner, level);
+        pickupItem = stack.copyWithCount(1);
     }
 
     public TryzubEntity(EntityType<? extends TryzubEntity> type, Level level, double x, double y, double z, ItemStack stack) {
-        super(type, x, y, z, level, stack.copyWithCount(1), stack.copyWithCount(1));
+        super(type, x, y, z, level);
+        pickupItem = stack.copyWithCount(1);
     }
 
     @Override
@@ -87,7 +91,7 @@ public class TryzubEntity extends AbstractArrow {
             }
 
             if (target instanceof LivingEntity livingTarget) {
-                doKnockback(livingTarget, ModDamageTypes.tryzub(level(), this, attacker));
+                applyKnockback(livingTarget);
                 doPostHurtEffects(livingTarget);
             }
         }
@@ -96,9 +100,8 @@ public class TryzubEntity extends AbstractArrow {
         playSound(ModSounds.TRYZUB_HIT.get(), 1.0F, 1.0F);
     }
 
-    @Override
     public ItemStack getWeaponItem() {
-        return getPickupItemStackOrigin();
+        return getPickupItem();
     }
 
     @Override
@@ -108,8 +111,8 @@ public class TryzubEntity extends AbstractArrow {
     }
 
     @Override
-    protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(ModItems.TRYZUB.get());
+    protected ItemStack getPickupItem() {
+        return pickupItem.isEmpty() ? new ItemStack(ModItems.TRYZUB.get()) : pickupItem.copy();
     }
 
     @Override
@@ -128,12 +131,18 @@ public class TryzubEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         dealtDamage = tag.getBoolean("DealtDamage");
+        if (tag.contains("TryzubItem", Tag.TAG_COMPOUND)) {
+            pickupItem = ItemStack.of(tag.getCompound("TryzubItem"));
+        }
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("DealtDamage", dealtDamage);
+        if (!pickupItem.isEmpty()) {
+            tag.put("TryzubItem", pickupItem.save(new CompoundTag()));
+        }
     }
 
     @Override
@@ -146,5 +155,15 @@ public class TryzubEntity extends AbstractArrow {
     @Override
     public boolean shouldRender(double x, double y, double z) {
         return true;
+    }
+
+    private void applyKnockback(LivingEntity target) {
+        int strength = getKnockback();
+        if (strength <= 0) return;
+        Vec3 horizontal = getDeltaMovement().multiply(1.0D, 0.0D, 1.0D).normalize()
+                .scale(strength * 0.6D);
+        if (horizontal.lengthSqr() > 0.0D) {
+            target.push(horizontal.x, 0.1D, horizontal.z);
+        }
     }
 }

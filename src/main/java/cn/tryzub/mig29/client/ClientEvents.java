@@ -9,12 +9,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Vector3f;
 import org.joml.Quaternionf;
 import org.lwjgl.glfw.GLFW;
@@ -33,7 +33,7 @@ public final class ClientEvents {
     private static boolean targetingViewActive;
     private static boolean tabWasDown;
 
-    @net.neoforged.fml.common.EventBusSubscriber(modid = Mig29Mod.HOST_MOD_ID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = Mig29Mod.HOST_MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class ModBus {
         @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModEntities.MIG29.get(), Mig29Renderer::new);
@@ -44,9 +44,10 @@ public final class ClientEvents {
         }
     }
 
-    @net.neoforged.fml.common.EventBusSubscriber(modid = Mig29Mod.HOST_MOD_ID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = Mig29Mod.HOST_MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static final class ForgeBus {
-        @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+        @SubscribeEvent public static void clientTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.player.getVehicle() instanceof Mig29Entity plane) {
                 beginTargetingSession(plane);
@@ -157,7 +158,7 @@ public final class ClientEvents {
 
         LivingEntity next = candidates.stream()
                 .filter(candidate -> !TARGET_HISTORY.contains(candidate.getId()))
-                .findFirst().orElse(candidates.isEmpty() ? null : candidates.getFirst());
+                .findFirst().orElse(candidates.isEmpty() ? null : candidates.get(0));
         return selectTarget(next);
     }
 

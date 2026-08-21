@@ -5,7 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.tryzub.deathwithwings.client.ClientDroneController;
 import com.tryzub.deathwithwings.client.ClientAk47Controller;
 import com.tryzub.deathwithwings.client.ClientIntercomController;
-import com.tryzub.deathwithwings.client.ClientGuiLayers;
+import com.tryzub.deathwithwings.client.ClientHudOverlay;
 import com.tryzub.deathwithwings.client.EconomyClientController;
 import com.tryzub.deathwithwings.client.DroneBombRenderer;
 import com.tryzub.deathwithwings.client.TryzubRenderer;
@@ -30,6 +30,8 @@ import com.tryzub.deathwithwings.event.RemoteHelmetEvents;
 import com.tryzub.deathwithwings.item.Ak47Item;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.network.ModNetworking;
+import com.tryzub.deathwithwings.particle.ModParticles;
+import com.tryzub.deathwithwings.particle.SmallGustParticle;
 import com.tryzub.deathwithwings.recipe.ModRecipeSerializers;
 import com.tryzub.deathwithwings.sound.ModSounds;
 import com.tryzub.deathwithwings.strike.StrikeCoordinator;
@@ -43,31 +45,33 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 import org.slf4j.Logger;
 
 @Mod(DeathWithWingsMod.MODID)
@@ -80,7 +84,7 @@ public class DeathWithWingsMod {
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register("main", () ->
+    public static final RegistryObject<CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register("main", () ->
             CreativeModeTab.builder()
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     .title(Component.translatable("itemGroup.deathwithwings"))
@@ -111,29 +115,36 @@ public class DeathWithWingsMod {
                     })
                     .build());
 
-    public DeathWithWingsMod(IEventBus modBus, ModContainer modContainer) {
-        ModNetworking.register();
-        modBus.addListener(ModNetworking::registerPayloads);
-        Mig29Mod.integrate(modBus, modContainer);
+    public DeathWithWingsMod(FMLJavaModLoadingContext context) {
+        Mig29Mod.integrate(context);
         ModGameRules.bootstrap();
+        IEventBus modBus = context.getModEventBus();
+        modBus.addListener(this::commonSetup);
         modBus.addListener(this::registerAttributes);
         modBus.addListener(this::registerSpawnPlacements);
-        modBus.addListener(StrikeChunkTickets::registerTicketController);
         ModEntities.ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModSounds.SOUND_EVENTS.register(modBus);
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
         CREATIVE_TABS.register(modBus);
-        NeoForge.EVENT_BUS.register(this);
-        NeoForge.EVENT_BUS.register(TryzubEvents.class);
-        NeoForge.EVENT_BUS.register(EconomyEvents.class);
-        NeoForge.EVENT_BUS.register(EconomyCommands.class);
-        NeoForge.EVENT_BUS.register(DeserterTargetEvents.class);
-        NeoForge.EVENT_BUS.register(RemoteHelmetEvents.class);
+        MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(TryzubEvents.class);
+        MinecraftForge.EVENT_BUS.register(EconomyEvents.class);
+        MinecraftForge.EVENT_BUS.register(EconomyCommands.class);
+        MinecraftForge.EVENT_BUS.register(DeserterTargetEvents.class);
+        MinecraftForge.EVENT_BUS.register(RemoteHelmetEvents.class);
     }
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+        return new ResourceLocation(MODID, path);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            ModNetworking.register();
+            StrikeChunkTickets.registerCleanupCallback();
+        });
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
@@ -141,13 +152,13 @@ public class DeathWithWingsMod {
         event.put(ModEntities.DESERTER.get(), InvaderEntity.createAttributes().build());
     }
 
-    private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+    private void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         event.register(
                 ModEntities.INVADER.get(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 InvaderEntity::checkInvaderSpawnRules,
-                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     @SubscribeEvent
@@ -176,9 +187,10 @@ public class DeathWithWingsMod {
     }
 
     @SubscribeEvent
-    public void tickInvaderDaySpawner(LevelTickEvent.Post event) {
+    public void tickInvaderDaySpawner(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         InvaderDaySpawner.tick(event);
-        if (event.getLevel() instanceof ServerLevel serverLevel) {
+        if (event.level instanceof ServerLevel serverLevel) {
             ArtilleryStrikeService.tick(serverLevel);
             MissileStrikeService.tick(serverLevel);
             RocketStrikeService.tick(serverLevel);
@@ -206,7 +218,7 @@ public class DeathWithWingsMod {
     public void allowInvaderSpawnerPlacement(MobSpawnEvent.SpawnPlacementCheck event) {
         if (event.getEntityType() == ModEntities.INVADER.get()
                 && event.getSpawnType() == MobSpawnType.SPAWNER) {
-            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED);
+            event.setResult(Event.Result.ALLOW);
         }
     }
 
@@ -214,17 +226,17 @@ public class DeathWithWingsMod {
     public void allowInvaderSpawnerPosition(MobSpawnEvent.PositionCheck event) {
         if (event.getEntity().getType() == ModEntities.INVADER.get()
                 && event.getSpawnType() == MobSpawnType.SPAWNER) {
-            event.setResult(MobSpawnEvent.PositionCheck.Result.SUCCEED);
+            event.setResult(Event.Result.ALLOW);
         }
     }
 
-    @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
         @SubscribeEvent
         public static void clientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> ItemProperties.register(
                     ModItems.TRYZUB.get(),
-                    ResourceLocation.withDefaultNamespace("throwing"),
+                    new ResourceLocation("minecraft", "throwing"),
                     (stack, level, livingEntity, seed) -> livingEntity != null
                             && livingEntity.isUsingItem()
                             && livingEntity.getUseItem() == stack ? 1.0F : 0.0F));
@@ -251,7 +263,7 @@ public class DeathWithWingsMod {
         @SubscribeEvent
         public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
             for (var skin : event.getSkins()) {
-                var renderer = event.<net.minecraft.client.renderer.entity.player.PlayerRenderer>getSkin(skin);
+                var renderer = event.<net.minecraft.client.renderer.entity.player.PlayerRenderer>getPlayerSkin(skin);
                 if (renderer != null) {
                     renderer.addLayer(new RemoteControlGogglesLayer(renderer, event.getEntityModels()));
                 }
@@ -262,12 +274,18 @@ public class DeathWithWingsMod {
         public static void registerKeys(RegisterKeyMappingsEvent event) {
             ClientDroneController.registerKeys(event);
             EconomyClientController.registerKeys(event);
+            ClientAk47Controller.register();
             ClientIntercomController.register();
         }
 
         @SubscribeEvent
-        public static void registerGuiLayers(RegisterGuiLayersEvent event) {
-            ClientGuiLayers.register(event);
+        public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
+            ClientHudOverlay.register(event);
+        }
+
+        @SubscribeEvent
+        public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(ModParticles.SMALL_GUST.get(), SmallGustParticle.Provider::new);
         }
     }
 }

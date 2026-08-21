@@ -32,7 +32,7 @@ public final class MissileEntity extends Projectile {
 
     public MissileEntity(EntityType<? extends MissileEntity> type, Level level) { super(type, level); }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(TARGET, -1); }
+    @Override protected void defineSynchedData() { entityData.define(TARGET, -1); }
 
     public void launch(Entity owner, Vector3f direction, Entity target) {
         setOwner(owner); entityData.set(TARGET, target == null ? -1 : target.getId());

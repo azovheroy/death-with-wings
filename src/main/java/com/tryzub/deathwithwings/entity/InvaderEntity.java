@@ -57,7 +57,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -89,9 +89,9 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
     private static final EntityDataAccessor<Integer> DESERTER_COMMAND =
             SynchedEntityData.defineId(InvaderEntity.class, EntityDataSerializers.INT);
     private static final EntityDimensions STANDING_DIMENSIONS =
-            EntityDimensions.scalable(0.6F, 1.8F).withEyeHeight(1.62F);
+            EntityDimensions.scalable(0.6F, 1.8F);
     private static final EntityDimensions SITTING_DIMENSIONS =
-            EntityDimensions.scalable(0.6F, 1.21F).withEyeHeight(1.01F);
+            EntityDimensions.scalable(0.6F, 1.21F);
 
     protected UUID deserterOwnerId;
     protected UUID revengeTargetId;
@@ -104,8 +104,8 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
         super(type, level);
         xpReward = 0;
         setCanPickUpLoot(false);
-        setPathfindingMalus(PathType.DOOR_OPEN, 0.0F);
-        setPathfindingMalus(PathType.DOOR_WOOD_CLOSED, 0.0F);
+        setPathfindingMalus(BlockPathTypes.DOOR_OPEN, 0.0F);
+        setPathfindingMalus(BlockPathTypes.DOOR_WOOD_CLOSED, 0.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -137,12 +137,12 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(AK_AMMO, STARTING_AMMO);
-        builder.define(DESERTER, false);
-        builder.define(GUN_AIM_PITCH, 0.0F);
-        builder.define(DESERTER_COMMAND, DeserterCommand.FOLLOW.id);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(AK_AMMO, STARTING_AMMO);
+        entityData.define(DESERTER, false);
+        entityData.define(GUN_AIM_PITCH, 0.0F);
+        entityData.define(DESERTER_COMMAND, DeserterCommand.FOLLOW.id);
     }
 
     @Override
@@ -244,8 +244,9 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-                                        MobSpawnType spawnType, SpawnGroupData spawnGroupData) {
-        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+                                        MobSpawnType spawnType, SpawnGroupData spawnGroupData,
+                                        CompoundTag spawnData) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, spawnData);
         ensureAkEquipped();
         setAkAmmo(STARTING_AMMO);
         return data;
@@ -270,11 +271,16 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDimensions(Pose pose) {
         if (pose == Pose.SITTING) {
             return SITTING_DIMENSIONS;
         }
         return STANDING_DIMENSIONS;
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        return pose == Pose.SITTING ? 1.01F : 1.62F;
     }
 
     private void syncPassengerPose() {
@@ -314,9 +320,9 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
     }
 
     @Override
-    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+    protected void dropAllDeathLoot(DamageSource source) {
         if (isDeserter()) {
-            super.dropAllDeathLoot(level, source);
+            super.dropAllDeathLoot(source);
         }
     }
 
@@ -888,9 +894,7 @@ public class InvaderEntity extends PathfinderMob implements Enemy {
                 || type == EntityType.SKELETON
                 || type == EntityType.STRAY
                 || type == EntityType.WITHER_SKELETON
-                || type == EntityType.BOGGED
                 || type == EntityType.CREEPER
-                || type == EntityType.BREEZE
                 || type == EntityType.BLAZE
                 || type == EntityType.GHAST
                 || type == EntityType.MAGMA_CUBE

@@ -1,33 +1,31 @@
 package cn.tryzub.mig29.network;
 
 import cn.tryzub.mig29.Mig29Mod;
-import net.minecraft.network.protocol.PacketFlow;
-import com.tryzub.deathwithwings.network.compat.ChannelBuilder;
-import com.tryzub.deathwithwings.network.compat.PacketDistributor;
-import com.tryzub.deathwithwings.network.compat.SimpleChannel;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(Mig29Mod.MOD_ID + ":mig29")
-            // Protocol 5 carries the complete locally simulated flight state.
-            // The server therefore takes over the exact final state on exit,
-            // instead of snapping from client prediction to an older copy.
-            .networkProtocolVersion(5).simpleChannel();
+    private static final String PROTOCOL = "5";
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(Mig29Mod.MOD_ID, "mig29"),
+            () -> PROTOCOL,
+            PROTOCOL::equals,
+            PROTOCOL::equals);
     public static void register() {
-        CHANNEL.messageBuilder(FlightInputPacket.class).direction(PacketFlow.SERVERBOUND)
+        int id = 0;
+        CHANNEL.messageBuilder(FlightInputPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(FlightInputPacket::encode).decoder(FlightInputPacket::decode)
                 .consumerMainThread(FlightInputPacket::handle).add();
-        CHANNEL.messageBuilder(MountPlanePacket.class).direction(PacketFlow.SERVERBOUND)
+        CHANNEL.messageBuilder(MountPlanePacket.class, id, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(MountPlanePacket::encode).decoder(MountPlanePacket::decode)
                 .consumerMainThread(MountPlanePacket::handle).add();
-        CHANNEL.build();
-    }
-    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        CHANNEL.registerPayloads(event);
     }
     public static void sendInput(FlightInputPacket packet) {
-        CHANNEL.send(packet, PacketDistributor.SERVER.noArg());
+        CHANNEL.sendToServer(packet);
     }
-    public static void requestMount(int planeId) { CHANNEL.send(new MountPlanePacket(planeId), PacketDistributor.SERVER.noArg()); }
+    public static void requestMount(int planeId) { CHANNEL.sendToServer(new MountPlanePacket(planeId)); }
     private ModNetwork() {}
 }

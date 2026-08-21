@@ -248,11 +248,10 @@ public final class AtlasScreen extends Screen {
     public boolean mouseScrolled(
             double mouseX,
             double mouseY,
-            double scrollX,
             double scrollY) {
         WorldSceneRenderer.Area area = mapArea();
         if (!area.contains(mouseX, mouseY)) {
-            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+            return super.mouseScrolled(mouseX, mouseY, scrollY);
         }
 
         float focusY = WorldSceneRenderer.INSTANCE.focusHeight(
@@ -323,13 +322,7 @@ public final class AtlasScreen extends Screen {
     private static void drawFogBackdrop(
             GuiGraphics graphics,
             WorldSceneRenderer.Area area) {
-        graphics.fillRenderType(
-                RenderType.endPortal(),
-                area.x(),
-                area.y(),
-                area.right(),
-                area.bottom(),
-                0);
+        graphics.fill(area.x(), area.y(), area.right(), area.bottom(), 0xFF050008);
     }
 
     private void resetDragAnchor() {

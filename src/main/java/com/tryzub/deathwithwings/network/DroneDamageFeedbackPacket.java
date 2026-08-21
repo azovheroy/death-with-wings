@@ -2,7 +2,11 @@ package com.tryzub.deathwithwings.network;
 
 import com.tryzub.deathwithwings.client.ClientDroneController;
 import net.minecraft.network.FriendlyByteBuf;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+import net.minecraftforge.fml.DistExecutor;
 
 public record DroneDamageFeedbackPacket(int droneId, double x, double y, double z, float pitch) {
     public static void encode(DroneDamageFeedbackPacket packet, FriendlyByteBuf buf) {
@@ -22,9 +26,9 @@ public record DroneDamageFeedbackPacket(int droneId, double x, double y, double 
                 buf.readFloat());
     }
 
-    public static void handle(DroneDamageFeedbackPacket packet, LegacyPacketContext context) {
-        if (context.isClientSide()) {
-            ClientDroneController.handleDamageFeedback(packet.droneId, packet.x, packet.y, packet.z, packet.pitch);
-        }
+    public static void handle(DroneDamageFeedbackPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ClientDroneController.handleDamageFeedback(packet.droneId, packet.x, packet.y, packet.z, packet.pitch));
     }
 }

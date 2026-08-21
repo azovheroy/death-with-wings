@@ -1,0 +1,25 @@
+{
+  "parent": "deathwithwings:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:player_head",
+      "nbt": "{SkullOwner:{Id:[I;-1957230709,-239254049,-2084251507,376868798],Name:\"MHF_Pig\",Properties:{textures:[{Value:\"ewogICJ0aW1lc3RhbXAiIDogMTc4NzMwNDExNzY5MSwKICAicHJvZmlsZUlkIiA6ICI4YjU3MDc4YmYxYmQ0NWRmODNjNGQ4OGQxNjc2OGZiZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJNSEZfUGlnIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2E1NjJhMzdiODcxZjk2NGJmYzNlMTMxMWVhNjcyYWFhMDM5ODRhNWRjNDcyMTU0YTM0ZGMyNWFmMTU3ZTM4MmIiCiAgICB9CiAgfQp9\",Signature:\"ykij/KY8Z6F1YUuHTIBhjCq4M4yGIW4ryEz4gJlOtXJuQqVAyA1zBEUbKO8iSjYTl9ZyHB0b4IhyT+ZVMrtvDcDDhswjk7dOVbXJinvBThXbzcF2ZVGsYD0cItStFCauAwv4gCD3v5IhZZHh+/AucdZQxhFa92qmhuMVFVZKyVJy3oRddfsxqC58S/V4ZSAWy6VjTcU06jl+XsN3+hxsAjwMKgg707qIN9ZzJbPlkyb0sKi41A/KTr0si1O7ROMb60lfCB+J24Zo9llxta/q8C6exG4D3LvJTfMMNm0aGwjQBY65SWQbQaJz07iYMTz03D2dk0hOPgx2txBphEpTUuretaJw0IPJT5x9Rd2JNEif/qgHOFhDxXn6DAldHgfSSSLPEXfVCTJuHXIAmEJmsC+0W4W9i86T3PL5p8T0LctXQm+sO/h8HfG5jaAVQS7Wy9tgBjSbwzxH1I2pUK9bDvxI8n6TZJXfHV3poHJxvrZay9fasGHkzSnticwFINCzJ7JjFKjiT4FR2Ss4rm618Ud8GvFjVDF+jA8OUrFWm5XEynNieEUWmUHLEyNKAdaM6GCEtw9zZLFVJ0qn6VHBazk7LflELo8LLRCCOrhumQWjKcTNb+Bs9N452cxMX5m3VPuG0PIGORNYUqvXBTaOg4fwJ4alwKXwn7HWdo3lpHY=\"}]}}}"
+    },
+    "title": {
+      "translate": "advancements.deathwithwings.cargo_200.title"
+    },
+    "description": {
+      "translate": "advancements.deathwithwings.cargo_200.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "x": 1.5,
+    "y": 2.25
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -4,7 +4,6 @@ import com.mojang.math.Axis;
 import com.tryzub.deathwithwings.entity.FpvDroneEntity;
 import com.tryzub.deathwithwings.entity.VampireDroneEntity;
 import com.tryzub.deathwithwings.entity.TolokaEntity;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,7 +26,7 @@ public final class DroneHudOverlay {
     private DroneHudOverlay() {
     }
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics graphics, float partialTick) {
         VampireDroneEntity drone = ClientDroneController.getActiveDrone();
         FpvDroneEntity fpv = ClientDroneController.getActiveFpv();
         TolokaEntity toloka = ClientDroneController.getActiveToloka();

@@ -5,8 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.minecraftforge.common.world.ForgeChunkManager;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15,19 +14,19 @@ import java.util.UUID;
 
 public final class StrikeChunkTickets {
     private static final double PATH_SAMPLE_SPACING = 8.0D;
-    private static final TicketController CONTROLLER = new TicketController(
-            DeathWithWingsMod.id("strike_chunks"),
-            (level, helper) -> {
-                for (UUID owner : new ArrayList<>(helper.getEntityTickets().keySet())) {
-                    helper.removeAllTickets(owner);
-                }
-            });
 
     private StrikeChunkTickets() {
     }
 
-    public static void registerTicketController(RegisterTicketControllersEvent event) {
-        event.register(CONTROLLER);
+    public static void registerCleanupCallback() {
+        ForgeChunkManager.setForcedChunkLoadingCallback(
+                DeathWithWingsMod.MODID,
+                (level, helper) -> {
+                    for (UUID owner : new ArrayList<>(
+                            helper.getEntityTickets().keySet())) {
+                        helper.removeAllTickets(owner);
+                    }
+                });
     }
 
     public static Set<ChunkPos> loadedPath(
@@ -67,8 +66,9 @@ public final class StrikeChunkTickets {
             Set<ChunkPos> chunks) {
         Set<ChunkPos> acquired = new HashSet<>();
         for (ChunkPos chunk : chunks) {
-            if (!CONTROLLER.forceChunk(
+            if (!ForgeChunkManager.forceChunk(
                     level,
+                    DeathWithWingsMod.MODID,
                     owner,
                     chunk.x,
                     chunk.z,
@@ -87,8 +87,9 @@ public final class StrikeChunkTickets {
             UUID owner,
             Set<ChunkPos> chunks) {
         for (ChunkPos chunk : chunks) {
-            CONTROLLER.forceChunk(
+            ForgeChunkManager.forceChunk(
                     level,
+                    DeathWithWingsMod.MODID,
                     owner,
                     chunk.x,
                     chunk.z,

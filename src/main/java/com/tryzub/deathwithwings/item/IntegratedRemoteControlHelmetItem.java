@@ -1,9 +1,8 @@
 package com.tryzub.deathwithwings.item;
 
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.function.Consumer;
 
@@ -12,8 +11,8 @@ import java.util.function.Consumer;
  * Passing the original material holder into ArmorItem keeps defence, toughness,
  * knockback resistance, enchantability, equip sound and repair ingredient in sync.
  */
-public final class IntegratedRemoteControlHelmetItem extends ArmorItem implements RemoteControlHeadgear {
-    public IntegratedRemoteControlHelmetItem(Holder<ArmorMaterial> material, Properties properties) {
+public class IntegratedRemoteControlHelmetItem extends ArmorItem implements RemoteControlHeadgear {
+    public IntegratedRemoteControlHelmetItem(ArmorMaterial material, Properties properties) {
         super(material, Type.HELMET, properties);
     }
 

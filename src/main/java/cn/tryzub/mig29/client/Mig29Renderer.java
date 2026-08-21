@@ -36,7 +36,7 @@ public final class Mig29Renderer extends EntityRenderer<Mig29Entity> {
         if (mesh == null) mesh = Mig29Mesh.load();
         pose.pushPose();
         boolean gearUpGeometry = plane.gear(partialTick)
-                >= Mig29Config.GEAR_HIDE_PROGRESS.getDefault().floatValue();
+                >= Mig29Config.GEAR_HIDE_PROGRESS.get().floatValue();
         // Interpolate the complete quaternion, not three Euler axes.  This is
         // especially important for continuous numpad 4/6 rolls, where the
         // former tick-stepped attitude was visibly jerky at high frame rates.
@@ -49,9 +49,9 @@ public final class Mig29Renderer extends EntityRenderer<Mig29Entity> {
         // This is an aircraft-local alignment offset, so it belongs inside
         // the attitude transform and follows heading/pitch/roll with the jet.
         pose.translate(
-                (gearUpGeometry ? Mig29Config.MODEL_OFFSET_GEAR_UP_X : Mig29Config.MODEL_OFFSET_X).getDefault().floatValue(),
-                (gearUpGeometry ? Mig29Config.MODEL_OFFSET_GEAR_UP_Y : Mig29Config.MODEL_OFFSET_Y).getDefault().floatValue(),
-                (gearUpGeometry ? Mig29Config.MODEL_OFFSET_GEAR_UP_Z : Mig29Config.MODEL_OFFSET_Z).getDefault().floatValue());
+                (gearUpGeometry ? Mig29Config.MODEL_OFFSET_GEAR_UP_X : Mig29Config.MODEL_OFFSET_X).get().floatValue(),
+                (gearUpGeometry ? Mig29Config.MODEL_OFFSET_GEAR_UP_Y : Mig29Config.MODEL_OFFSET_Y).get().floatValue(),
+                (gearUpGeometry ? Mig29Config.MODEL_OFFSET_GEAR_UP_Z : Mig29Config.MODEL_OFFSET_Z).get().floatValue());
         pose.scale(1F/16F, 1F/16F, 1F/16F);
         for (Mig29Mesh.Batch batch : mesh.batches) {
             if (!visible(plane, batch.channel(), partialTick)) continue;
@@ -75,11 +75,12 @@ public final class Mig29Renderer extends EntityRenderer<Mig29Entity> {
 
     private static void emit(VertexConsumer consumer, PoseStack.Pose pose, float[] data, int i,
                              Mig29Mesh.Texture texture, int light) {
-        consumer.addVertex(pose.pose(), data[i],data[i+1],data[i+2])
-                .setColor(255,255,255,255)
-                .setUv(data[i+3]/texture.width(), data[i+4]/texture.height())
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                .setNormal(pose, data[i+5],data[i+6],data[i+7]);
+            consumer.vertex(pose.pose(), data[i],data[i+1],data[i+2])
+                    .color(255,255,255,255)
+                    .uv(data[i+3]/texture.width(), data[i+4]/texture.height())
+                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+                    .normal(pose.normal(), data[i+5],data[i+6],data[i+7])
+                    .endVertex();
     }
 
     private boolean visible(Mig29Entity plane, String channel, float partial) {
@@ -88,7 +89,7 @@ public final class Mig29Renderer extends EntityRenderer<Mig29Entity> {
             return (plane.getMissileMask() & (1 << bit)) != 0;
         }
         return !channel.startsWith("gear_")
-                || plane.gear(partial) < Mig29Config.GEAR_HIDE_PROGRESS.getDefault().floatValue();
+                || plane.gear(partial) < Mig29Config.GEAR_HIDE_PROGRESS.get().floatValue();
     }
 
     private void animate(PoseStack pose, Mig29Entity plane, String channel, float partial) {
@@ -103,9 +104,9 @@ public final class Mig29Renderer extends EntityRenderer<Mig29Entity> {
             // assembly. This prevents the wheel and struts from crossing the
             // fuselage skin during the transition.
             case "gear_nose" -> plane.gear(partial)
-                    * Mig29Config.GEAR_NOSE_RETRACTION_DEGREES.getDefault().floatValue();
+                    * Mig29Config.GEAR_NOSE_RETRACTION_DEGREES.get().floatValue();
             case "gear_left", "gear_right" -> plane.gear(partial)
-                    * Mig29Config.GEAR_MAIN_RETRACTION_DEGREES.getDefault().floatValue();
+                    * Mig29Config.GEAR_MAIN_RETRACTION_DEGREES.get().floatValue();
             default -> 0F;
         };
         if (degrees == 0) return;
@@ -118,6 +119,6 @@ public final class Mig29Renderer extends EntityRenderer<Mig29Entity> {
     }
 
     @Override public ResourceLocation getTextureLocation(Mig29Entity entity) {
-        return ResourceLocation.fromNamespaceAndPath(Mig29Mod.MOD_ID, "textures/entity/mig29_digital_camo_2k.png");
+        return new ResourceLocation(Mig29Mod.MOD_ID, "textures/entity/mig29_digital_camo_2k.png");
     }
 }

@@ -2,10 +2,8 @@
   "parent": "deathwithwings:root",
   "display": {
     "icon": {
-      "id": "deathwithwings:tryzub",
-      "components": {
-        "minecraft:enchantment_glint_override": true
-      }
+      "item": "deathwithwings:tryzub",
+      "nbt": "{Enchantments:[{}]}"
     },
     "title": {
       "translate": "advancements.deathwithwings.glory_forever.title"

@@ -2,7 +2,11 @@ package com.tryzub.deathwithwings.network;
 
 import com.tryzub.deathwithwings.client.ClientAk47Effects;
 import net.minecraft.network.FriendlyByteBuf;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+import net.minecraftforge.fml.DistExecutor;
 
 public record Ak47MuzzleEffectPacket(
         double x,
@@ -33,16 +37,16 @@ public record Ak47MuzzleEffectPacket(
                 buf.readFloat());
     }
 
-    public static void handle(Ak47MuzzleEffectPacket packet, LegacyPacketContext context) {
-        if (context.isClientSide()) {
-            ClientAk47Effects.playMuzzleEffect(
+    public static void handle(Ak47MuzzleEffectPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ClientAk47Effects.playMuzzleEffect(
                         packet.x,
                         packet.y,
                         packet.z,
                         packet.dx,
                         packet.dy,
                         packet.dz,
-                        packet.pitch);
-        }
+                        packet.pitch));
     }
 }

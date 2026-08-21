@@ -12,6 +12,6 @@ public class InvisibleEntityRenderer<T extends Entity> extends EntityRenderer<T>
 
     @Override
     public ResourceLocation getTextureLocation(T entity) {
-        return ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+        return new ResourceLocation("minecraft", "textures/misc/unknown_pack.png");
     }
 }

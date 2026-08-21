@@ -47,6 +47,6 @@ public final class MissileRenderer extends EntityRenderer<MissileEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(MissileEntity missile) {
-        return ResourceLocation.fromNamespaceAndPath(Mig29Mod.MOD_ID, "textures/entity/mig29_details_1k.png");
+        return new ResourceLocation(Mig29Mod.MOD_ID, "textures/entity/mig29_details_1k.png");
     }
 }

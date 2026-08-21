@@ -4,7 +4,9 @@ import com.tryzub.deathwithwings.entity.TolokaEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 public record TolokaDetonationPacket(int droneId, boolean held) {
     public static void encode(TolokaDetonationPacket packet, FriendlyByteBuf buffer) {
@@ -16,7 +18,8 @@ public record TolokaDetonationPacket(int droneId, boolean held) {
         return new TolokaDetonationPacket(buffer.readInt(), buffer.readBoolean());
     }
 
-    public static void handle(TolokaDetonationPacket packet, LegacyPacketContext context) {
+    public static void handle(TolokaDetonationPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         ServerPlayer player = context.getSender();
         if (player == null) {
             return;

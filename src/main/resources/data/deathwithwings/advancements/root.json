@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "deathwithwings:tab_icon"
+      "item": "deathwithwings:tab_icon"
     },
     "title": {
       "translate": "advancements.deathwithwings.root.title"

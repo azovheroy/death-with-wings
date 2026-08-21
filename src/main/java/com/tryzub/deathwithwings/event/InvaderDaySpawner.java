@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.minecraftforge.event.TickEvent;
 
 public final class InvaderDaySpawner {
     private static final int CHECK_INTERVAL_TICKS = 600;
@@ -33,9 +33,10 @@ public final class InvaderDaySpawner {
     private InvaderDaySpawner() {
     }
 
-    public static void tick(LevelTickEvent.Post event) {
-        long timeOfDay = Math.floorMod(event.getLevel().getDayTime(), 24000L);
-        if (!(event.getLevel() instanceof ServerLevel level)
+    public static void tick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        long timeOfDay = Math.floorMod(event.level.getDayTime(), 24000L);
+        if (!(event.level instanceof ServerLevel level)
                 || level.dimension() != Level.OVERWORLD
                 || timeOfDay >= 12000L
                 || level.getDifficulty() == Difficulty.PEACEFUL
@@ -119,7 +120,8 @@ public final class InvaderDaySpawner {
                     level,
                     level.getCurrentDifficultyAt(memberPos),
                     MobSpawnType.NATURAL,
-                    groupData);
+                    groupData,
+                    null);
             level.addFreshEntityWithPassengers(invader);
         }
     }
@@ -138,6 +140,7 @@ public final class InvaderDaySpawner {
             return false;
         }
 
-        return level.noCollision(type.getSpawnAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D));
+        return level.noCollision(type.getDimensions().makeBoundingBox(
+                pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D));
     }
 }

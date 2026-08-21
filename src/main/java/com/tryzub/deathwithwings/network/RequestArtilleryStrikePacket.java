@@ -4,7 +4,9 @@ import com.tryzub.deathwithwings.artillery.ArtilleryStrikeService;
 import com.tryzub.deathwithwings.economy.EconomyService;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 public record RequestArtilleryStrikePacket(
         double targetX,
@@ -27,7 +29,8 @@ public record RequestArtilleryStrikePacket(
 
     public static void handle(
             RequestArtilleryStrikePacket packet,
-            LegacyPacketContext context) {
+            Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         ServerPlayer player = context.getSender();
         if (player != null && EconomyService.requireReconnaissanceAccess(player)) {
             ArtilleryStrikeService.request(

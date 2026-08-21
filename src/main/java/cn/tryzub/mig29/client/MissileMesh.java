@@ -53,11 +53,12 @@ final class MissileMesh {
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture.location()));
         PoseStack.Pose current = pose.last();
         for (int index = 0; index < vertices.length; index += 8) {
-            consumer.addVertex(current.pose(), vertices[index], vertices[index + 1], vertices[index + 2])
-                    .setColor(255, 255, 255, 255)
-                    .setUv(vertices[index + 3] / texture.width(), vertices[index + 4] / texture.height())
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                    .setNormal(current, vertices[index + 5], vertices[index + 6], vertices[index + 7]);
+            consumer.vertex(current.pose(), vertices[index], vertices[index + 1], vertices[index + 2])
+                    .color(255, 255, 255, 255)
+                    .uv(vertices[index + 3] / texture.width(), vertices[index + 4] / texture.height())
+                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+                    .normal(current.normal(), vertices[index + 5], vertices[index + 6], vertices[index + 7])
+                    .endVertex();
         }
         pose.popPose();
     }

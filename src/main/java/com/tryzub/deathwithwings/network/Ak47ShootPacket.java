@@ -5,7 +5,9 @@ import com.tryzub.deathwithwings.item.ModItems;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import com.tryzub.deathwithwings.network.compat.LegacyPacketContext;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 public record Ak47ShootPacket(boolean automatic) {
     public static void encode(Ak47ShootPacket packet, FriendlyByteBuf buf) {
@@ -16,7 +18,8 @@ public record Ak47ShootPacket(boolean automatic) {
         return new Ak47ShootPacket(buf.readBoolean());
     }
 
-    public static void handle(Ak47ShootPacket packet, LegacyPacketContext context) {
+    public static void handle(Ak47ShootPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         ServerPlayer player = context.getSender();
         if (player == null) {
             return;

@@ -1,6 +1,7 @@
 package com.tryzub.deathwithwings.entity;
 
 import com.tryzub.deathwithwings.ModGameRules;
+import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.item.RemoteControlHeadgear;
 import com.tryzub.deathwithwings.network.ModNetworking;
 import com.tryzub.deathwithwings.sound.ModSounds;
@@ -15,6 +16,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -67,6 +69,11 @@ public class FpvDroneEntity extends Entity {
             SynchedEntityData.defineId(FpvDroneEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TOTAL_SPEED =
             SynchedEntityData.defineId(FpvDroneEntity.class, EntityDataSerializers.FLOAT);
+
+    @Override
+    protected float getEyeHeight(Pose pose, EntityDimensions dimensions) {
+        return 0.24F;
+    }
     private static final EntityDataAccessor<Boolean> INFINITE_POWER =
             SynchedEntityData.defineId(FpvDroneEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FASTER_FPV =
@@ -94,19 +101,19 @@ public class FpvDroneEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(HEALTH, MAX_HEALTH);
-        builder.define(BATTERY, MAX_BATTERY_TICKS);
-        builder.define(CONTROLLED, false);
-        builder.define(BOOSTING, false);
-        builder.define(CAMERA_PITCH, 0.0F);
-        builder.define(BODY_PITCH, 0.0F);
-        builder.define(BODY_ROLL, 0.0F);
-        builder.define(HORIZONTAL_SPEED, 0.0F);
-        builder.define(VERTICAL_SPEED, 0.0F);
-        builder.define(TOTAL_SPEED, 0.0F);
-        builder.define(INFINITE_POWER, false);
-        builder.define(FASTER_FPV, false);
+    protected void defineSynchedData() {
+        entityData.define(HEALTH, MAX_HEALTH);
+        entityData.define(BATTERY, MAX_BATTERY_TICKS);
+        entityData.define(CONTROLLED, false);
+        entityData.define(BOOSTING, false);
+        entityData.define(CAMERA_PITCH, 0.0F);
+        entityData.define(BODY_PITCH, 0.0F);
+        entityData.define(BODY_ROLL, 0.0F);
+        entityData.define(HORIZONTAL_SPEED, 0.0F);
+        entityData.define(VERTICAL_SPEED, 0.0F);
+        entityData.define(TOTAL_SPEED, 0.0F);
+        entityData.define(INFINITE_POWER, false);
+        entityData.define(FASTER_FPV, false);
     }
 
     @Override
@@ -269,7 +276,31 @@ public class FpvDroneEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (hand == InteractionHand.MAIN_HAND && RemoteControlHeadgear.isWearing(player)) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return super.interact(player, hand);
+        }
+        if (player.getItemInHand(hand).is(ModItems.DRONE_REPAIR_KIT.get())) {
+            if (isControlled()) {
+                return InteractionResult.FAIL;
+            }
+            if (!level().isClientSide) {
+                float missing = MAX_HEALTH - getDroneHealth();
+                int available = player.getItemInHand(hand).getMaxDamage() - player.getItemInHand(hand).getDamageValue();
+                int repair = Math.min(Mth.ceil(missing), available);
+                if (repair > 0) {
+                    setDroneHealth(getDroneHealth() + repair);
+                    if (!player.getAbilities().instabuild) {
+                        player.getItemInHand(hand).hurtAndBreak(repair, player,
+                                living -> living.broadcastBreakEvent(hand));
+                    }
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.translatable("message.deathwithwings.drone_repaired"),
+                            true);
+                }
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (RemoteControlHeadgear.isWearing(player)) {
             if (!level().isClientSide && player instanceof ServerPlayer serverPlayer && !isControlled()) {
                 beginControl(serverPlayer);
             }

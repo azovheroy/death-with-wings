@@ -2,7 +2,7 @@
   "parent": "deathwithwings:root",
   "display": {
     "icon": {
-      "id": "deathwithwings:remote_control_visor"
+      "item": "deathwithwings:remote_control_visor"
     },
     "title": {
       "translate": "advancements.deathwithwings.control_death.title"

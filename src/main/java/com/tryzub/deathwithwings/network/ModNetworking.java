@@ -10,22 +10,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import com.tryzub.deathwithwings.network.compat.ChannelBuilder;
-import com.tryzub.deathwithwings.network.compat.PacketDistributor;
-import com.tryzub.deathwithwings.network.compat.SimpleChannel;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
     private static final ResourceLocation CHANNEL_NAME = DeathWithWingsMod.id("main");
-    private static SimpleChannel channel;
+    private static PortChannel channel;
 
     private ModNetworking() {
     }
 
     public static void register() {
-        channel = ChannelBuilder.named(CHANNEL_NAME)
-                .networkProtocolVersion(15)
-                .simpleChannel();
+        String protocol = "15";
+        channel = new PortChannel(NetworkRegistry.newSimpleChannel(
+                CHANNEL_NAME,
+                () -> protocol,
+                protocol::equals,
+                protocol::equals));
 
         channel.messageBuilder(ControlInputPacket.class)
                 .encoder(ControlInputPacket::encode)
@@ -170,10 +172,6 @@ public final class ModNetworking {
         channel.build();
     }
 
-    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        channel.registerPayloads(event);
-    }
-
     public static void sendControlInput(ControlInputPacket packet) {
         channel.send(packet, PacketDistributor.SERVER.noArg());
     }
@@ -192,7 +190,7 @@ public final class ModNetworking {
                 drone.getCameraPitch(),
                 player.getX(),
                 player.getY(),
-                player.getZ()), PacketDistributor.PLAYER.with(player));
+                player.getZ()), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendStartControl(ServerPlayer player, FpvDroneEntity drone) {
@@ -201,7 +199,7 @@ public final class ModNetworking {
                 drone.getCameraPitch(),
                 player.getX(),
                 player.getY(),
-                player.getZ()), PacketDistributor.PLAYER.with(player));
+                player.getZ()), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendStartControl(ServerPlayer player, TolokaEntity drone) {
@@ -210,7 +208,7 @@ public final class ModNetworking {
                 drone.getCameraPitch(),
                 player.getX(),
                 player.getY(),
-                player.getZ()), PacketDistributor.PLAYER.with(player));
+                player.getZ()), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendTolokaDetonation(int droneId, boolean held) {
@@ -222,23 +220,23 @@ public final class ModNetworking {
     }
 
     public static void sendStopControl(ServerPlayer player, int droneId, boolean destroyed) {
-        channel.send(new StopDroneControlPacket(droneId, destroyed), PacketDistributor.PLAYER.with(player));
+        channel.send(new StopDroneControlPacket(droneId, destroyed), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendTargetMarker(ServerPlayer player, int droneId, String targetName) {
-        channel.send(new TargetMarkerPacket(droneId, targetName), PacketDistributor.PLAYER.with(player));
+        channel.send(new TargetMarkerPacket(droneId, targetName), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendDroneDamageFeedback(ServerPlayer player, int droneId, double x, double y, double z, float pitch) {
-        channel.send(new DroneDamageFeedbackPacket(droneId, x, y, z, pitch), PacketDistributor.PLAYER.with(player));
+        channel.send(new DroneDamageFeedbackPacket(droneId, x, y, z, pitch), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendExplosionSound(ServerPlayer player, double x, double y, double z, float power) {
-        channel.send(new PlayExplosionSoundPacket(x, y, z, power), PacketDistributor.PLAYER.with(player));
+        channel.send(new PlayExplosionSoundPacket(x, y, z, power), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendEconomySnapshot(ServerPlayer player, EconomySnapshot snapshot) {
-        channel.send(new EconomySyncPacket(snapshot), PacketDistributor.PLAYER.with(player));
+        channel.send(new EconomySyncPacket(snapshot), PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void requestEconomy() {
@@ -289,7 +287,7 @@ public final class ModNetworking {
         double rangeSqr = 96.0D * 96.0D;
         for (ServerPlayer player : serverLevel.players()) {
             if (player.distanceToSqr(muzzle.x, muzzle.y, muzzle.z) <= rangeSqr) {
-                channel.send(packet, PacketDistributor.PLAYER.with(player));
+                channel.send(packet, PacketDistributor.PLAYER.with(() -> player));
             }
         }
     }
@@ -314,7 +312,7 @@ public final class ModNetworking {
                 new ArtilleryStrikeStatePacket(
                         remainingTicks,
                         firstImpactTicks),
-                PacketDistributor.PLAYER.with(player));
+                PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void requestMissileStrike(
@@ -335,7 +333,7 @@ public final class ModNetworking {
             int remainingTicks) {
         channel.send(
                 new MissileStrikeStatePacket(remainingTicks),
-                PacketDistributor.PLAYER.with(player));
+                PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void requestRocketStrike(
@@ -358,7 +356,7 @@ public final class ModNetworking {
     }
 
     public static void sendScannerEffects(ServerPlayer player, ScannerEffectsPacket packet) {
-        channel.send(packet, PacketDistributor.PLAYER.with(player));
+        channel.send(packet, PacketDistributor.PLAYER.with(() -> player));
     }
 
     public static void sendRocketState(
@@ -367,7 +365,32 @@ public final class ModNetworking {
             int firstImpactTicks) {
         channel.send(
                 new RocketStrikeStatePacket(remainingTicks, firstImpactTicks),
-                PacketDistributor.PLAYER.with(player));
+                PacketDistributor.PLAYER.with(() -> player));
+    }
+
+    /**
+     * Keeps the 1.21 packet declaration layout while adapting the two argument
+     * send order and discriminator allocation used by Forge 1.20.1.
+     */
+    private static final class PortChannel {
+        private final SimpleChannel delegate;
+        private int nextId;
+
+        private PortChannel(SimpleChannel delegate) {
+            this.delegate = delegate;
+        }
+
+        private <M> SimpleChannel.MessageBuilder<M> messageBuilder(Class<M> messageType) {
+            return delegate.messageBuilder(messageType, nextId++);
+        }
+
+        private <M> void send(M message, PacketDistributor.PacketTarget target) {
+            delegate.send(target, message);
+        }
+
+        private void build() {
+            // Forge 1.20.1 registers each message when MessageBuilder#add is called.
+        }
     }
 
 }

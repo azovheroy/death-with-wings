@@ -2,7 +2,7 @@
   "parent": "deathwithwings:control_death",
   "display": {
     "icon": {
-      "id": "deathwithwings:fpv"
+      "item": "deathwithwings:fpv"
     },
     "title": {
       "translate": "advancements.deathwithwings.death_scream.title"
