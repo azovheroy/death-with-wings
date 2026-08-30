@@ -103,6 +103,7 @@ public class DeathWithWingsMod {
                         output.accept(ModItems.BULLET.get());
                         output.accept(ModItems.DRONE_REPAIR_KIT.get());
                         output.accept(ModItems.TRYZUB.get());
+                        output.accept(ModItems.TRYZUB_BANNER_PATTERN.get());
                         output.accept(Ak47Item.createLoaded());
                         output.accept(ModItems.INVADER_SPAWN_EGG.get());
                         output.accept(cn.tryzub.mig29.registry.ModItems.MIG29_DEPLOYER.get());

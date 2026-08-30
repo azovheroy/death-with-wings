@@ -55,6 +55,8 @@ Freedom fighters attack player-hostile mobs. Feed them to restore hunger and ena
 
 Tryzub's melee and thrown attacks ignore armor and deal 10 damage. Normal attacks consume no durability; it returns like Loyalty and cannot be enchanted. It prevents fatal damage five times, including `/kill` and void damage, granting 60 seconds of Fire Resistance, Regeneration III and Absorption V, plus 30 seconds of Resistance V and Speed II. Craft it with five Totems of Undying, three Enchanted Golden Apples, and a completely unused trident.
 
+Combine Tryzub with one sheet of paper to craft the **Tryzub Emblem Banner Pattern**. Use it in a loom with any banner and dye like a vanilla banner-pattern item; banners carrying the emblem can also be applied to shields.
+
 The AK-47 cannot be crafted. `Tab` switches semi/full-auto and `R` reloads. An invader discards its gun and flees when ammunition runs out; this is the only Survival acquisition method.
 
 ## Applications
@@ -116,6 +118,8 @@ The mod adds 12 advancements.
 
 Tryzub 的近战和投掷攻击无视护甲并造成 10 点伤害，普通攻击不损耗耐久，自带类似忠诚的返回效果且无法附魔。它可抵挡五次致命伤害（包括 `/kill` 与虚空），并给予 60 秒抗火、生命恢复 III、伤害吸收 V，以及 30 秒抗性提升 V、迅捷 II。使用五个不死图腾、三个附魔金苹果和完全未使用的满耐久三叉戟合成。
 
+将 Tryzub 与一张纸合成，可获得**Tryzub徽标旗帜图案**。它可像原版旗帜图案物品一样在织布机中与任意旗帜、染料搭配使用；带有该徽标的旗帜也可继续用于制作对应盾牌。
+
 AK-47 无法合成；`Tab` 切换单发/连发，`R` 装弹。侵略者耗尽弹药后会丢枪逃跑，这是生存模式唯一获取方式。
 
 ## 应用程序、地图与远程打击
@@ -156,4 +160,3 @@ Output / 输出：`build/libs/death-with-wings-21.1.0.jar`
 Use [GitHub Issues](issues) for reports and suggestions. All rights reserved. / 请通过 [GitHub Issues](issues) 报告问题或提出建议。保留所有权利。
 
 Created by **Tryzub**, with assistance from **Codex**.
-
