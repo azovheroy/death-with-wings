@@ -28,6 +28,7 @@ import com.tryzub.deathwithwings.event.DeserterTargetEvents;
 import com.tryzub.deathwithwings.event.InvaderDaySpawner;
 import com.tryzub.deathwithwings.event.RemoteHelmetEvents;
 import com.tryzub.deathwithwings.item.Ak47Item;
+import com.tryzub.deathwithwings.item.ModBannerPatterns;
 import com.tryzub.deathwithwings.item.ModItems;
 import com.tryzub.deathwithwings.network.ModNetworking;
 import com.tryzub.deathwithwings.particle.ModParticles;
@@ -108,6 +109,7 @@ public class DeathWithWingsMod {
                         output.accept(ModItems.BULLET.get());
                         output.accept(ModItems.DRONE_REPAIR_KIT.get());
                         output.accept(ModItems.TRYZUB.get());
+                        output.accept(ModItems.TRYZUB_BANNER_PATTERN.get());
                         output.accept(Ak47Item.createLoaded());
                         output.accept(ModItems.INVADER_SPAWN_EGG.get());
                         output.accept(cn.tryzub.mig29.registry.ModItems.MIG29_DEPLOYER.get());
@@ -123,6 +125,7 @@ public class DeathWithWingsMod {
         modBus.addListener(this::registerAttributes);
         modBus.addListener(this::registerSpawnPlacements);
         ModEntities.ENTITY_TYPES.register(modBus);
+        ModBannerPatterns.BANNER_PATTERNS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModSounds.SOUND_EVENTS.register(modBus);
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modBus);

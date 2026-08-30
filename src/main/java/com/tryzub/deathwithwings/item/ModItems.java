@@ -4,6 +4,7 @@ import com.tryzub.deathwithwings.DeathWithWingsMod;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
@@ -88,6 +89,10 @@ public final class ModItems {
                     .stacksTo(1)
                     .durability(TryzubItem.REVIVAL_CHARGES)
                     .rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> TRYZUB_BANNER_PATTERN = ITEMS.register("tryzub_banner_pattern", () ->
+            new BannerPatternItem(ModBannerPatterns.TRYZUB_PATTERN_ITEM,
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     public static final RegistryObject<Item> INVADER_SPAWN_EGG = ITEMS.register("invader_spawn_egg", () ->
             new ForgeSpawnEggItem(com.tryzub.deathwithwings.entity.ModEntities.INVADER,
