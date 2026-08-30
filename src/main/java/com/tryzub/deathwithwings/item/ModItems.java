@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -95,6 +96,10 @@ public final class ModItems {
                     .durability(TryzubItem.REVIVAL_CHARGES)
                     .rarity(Rarity.EPIC)
                     .attributes(TryzubItem.createAttributes())));
+
+    public static final DeferredHolder<Item, Item> TRYZUB_BANNER_PATTERN = ITEMS.register("tryzub_banner_pattern", () ->
+            new BannerPatternItem(ModBannerPatterns.TRYZUB_PATTERN_ITEM,
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     public static final DeferredHolder<Item, Item> INVADER_SPAWN_EGG = ITEMS.register("invader_spawn_egg", () ->
             new DeferredSpawnEggItem(com.tryzub.deathwithwings.entity.ModEntities.INVADER,
